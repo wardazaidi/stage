@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <script>
+    if (location.protocol === 'file:') {
+      document.write(
+        '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"/><title>Application — serveur requis</title></head>' +
+          '<body style="margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:#0f172a;color:#f8fafc">' +
+          '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px">' +
+          '<div style="max-width:560px;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px">' +
+          '<p style="margin:0 0 8px;font-size:11px;font-weight:700;text-transform:uppercase;color:#94a3b8">Ouverture incorrecte</p>' +
+          '<h1 style="margin:0 0 12px;font-size:20px">Ne pas ouvrir index.html en double-clic</h1>' +
+          '<p style="margin:0 0 16px;line-height:1.55;color:#cbd5e1;font-size:14px">Utilisez le serveur Vite, pas le protocole <code>file://</code>.</p>' +
+          '<ol style="margin:0;padding-left:20px;line-height:1.7;color:#e2e8f0;font-size:14px">' +
+          '<li>Terminal dans <code>WARDA</code></li>' +
+          '<li><code>npm run index</code></li>' +
+          '<li>Navigateur : <strong>http://localhost:5176/</strong></li>' +
+          '</ol></div></div></body></html>'
+      );
+      document.close();
+    }
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="./" />
+  <script>
+    (function () {
+      if (location.protocol === 'file:') return;
+      var brand = document.createElement('script');
+      brand.src = '/js/core/app-brand.js';
+      brand.onload = function () {
+        if (window.__APP_BRAND__ && typeof window.__APP_BRAND__.titleMain === 'function') {
+          document.title = window.__APP_BRAND__.titleMain();
+        }
+      };
+      document.head.appendChild(brand);
+    })();
+  </script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    (function () {
+      if (location.protocol === 'file:') return;
+      function showFallback() {
+        var root = document.getElementById('root');
+        if (!root || root.childElementCount > 0) return;
+        root.innerHTML =
+          '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif;background:#f8fafc">' +
+          '<div style="max-width:640px;background:#fff;border-radius:12px;padding:20px;border:1px solid #e2e8f0">' +
+          '<p style="margin:0 0 8px;font-weight:700">Serveur non démarré</p>' +
+          '<p style="margin:0;font-size:14px">Exécutez <code>npm run index</code> puis ouvrez <a href="http://localhost:5176/">http://localhost:5176/</a></p>' +
+          '</div></div>';
+      }
+      window.addEventListener('load', function () {
+        setTimeout(showFallback, 2500);
+      });
+    })();
+  </script>
+  <!-- finaxis:dynamic-vite-entry -->
+  <!-- /finaxis:dynamic-vite-entry -->
+</body>
+</html>

@@ -1,0 +1,159 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Vues React natives — mouvement, focus, cohérence avec theme-modern
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes native-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body.theme-modern .native-view-modern {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  animation: native-view-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  padding-bottom: 28px;
+}
+
+body.theme-modern .native-view-modern::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  max-height: 220px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+  background: linear-gradient(
+    105deg,
+    rgba(13, 148, 136, 0.06) 0%,
+    rgba(99, 102, 241, 0.04) 45%,
+    transparent 75%
+  );
+  border-radius: 0 0 40px 40px;
+}
+
+body.theme-modern .native-view-modern > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Vue rendue dans le HUB React : `NV.page` impose min-height:100% en inline — il faut le neutraliser pour les chaînes flex scrollables. */
+body.theme-modern .dashboard-outlet-root > .native-view-modern {
+  min-height: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.theme-modern .native-view-modern {
+    animation: none;
+  }
+
+  body.theme-modern .native-view-modern button:not(:disabled):active {
+    transform: none;
+  }
+}
+
+body.theme-modern .native-view-modern input:not([type='checkbox']):not([type='radio']):focus,
+body.theme-modern .native-view-modern select:focus,
+body.theme-modern .native-view-modern textarea:focus {
+  outline: none;
+  border-color: rgba(13, 148, 136, 0.55) !important;
+  box-shadow: var(--nv-focus-ring, 0 0 0 3px rgba(13, 148, 136, 0.18));
+}
+
+body.theme-modern .native-view-modern button:not(:disabled):active {
+  transform: scale(0.985);
+}
+
+body.theme-modern .native-view-modern button:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none;
+}
+
+body.theme-modern .native-view-modern ::selection {
+  background: rgba(13, 148, 136, 0.2);
+  color: var(--nv-ink, #0a1020);
+}
+
+body.theme-modern .native-view-modern ::-moz-selection {
+  background: rgba(13, 148, 136, 0.2);
+  color: var(--nv-ink, #0a1020);
+}
+
+/* Gestion de tous les comptes : halo désactivé (titre / cartes déjà clairs). */
+body.theme-modern .native-view-modern.gestion-comptes-hub-light::before {
+  display: none;
+}
+
+/* Champs filtres (ex. « Tous les statuts ») : lisibilité garantie sur formulaires */
+body.theme-modern .gestion-comptes-hub-light .form-input,
+body.theme-modern .gestion-comptes-hub-light .form-select {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(15, 23, 42, 0.12) !important;
+}
+
+body.theme-modern .gestion-comptes-hub-light .form-input:focus,
+body.theme-modern .gestion-comptes-hub-light .form-select:focus {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border-color: rgba(13, 148, 136, 0.45) !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18) !important;
+}
+
+body.theme-modern .gestion-comptes-hub-light .form-input::placeholder {
+  color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* Cartes natives listées (notifications, etc.) */
+body.theme-modern .native-card-modern {
+  transition: border-color 0.18s ease, box-shadow 0.22s ease;
+}
+
+body.theme-modern .native-card-modern:hover {
+  border-color: rgba(13, 148, 136, 0.14);
+  box-shadow:
+    0 4px 20px -6px rgba(15, 23, 42, 0.1),
+    0 20px 48px -28px rgba(13, 148, 136, 0.12);
+}
+
+/* Vue catalogue Modules — cartes */
+body.theme-modern .modules-catalog-card {
+  transition:
+    box-shadow 0.22s ease,
+    transform 0.22s ease,
+    border-color 0.18s ease;
+}
+body.theme-modern .modules-catalog-card:hover {
+  border-color: rgba(13, 148, 136, 0.28) !important;
+  box-shadow:
+    0 10px 28px -8px rgba(15, 23, 42, 0.1),
+    0 20px 44px -24px rgba(13, 148, 136, 0.14) !important;
+  transform: translateY(-2px);
+}
+body.theme-modern .modules-catalog-card:focus-within {
+  border-color: rgba(13, 148, 136, 0.35) !important;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+}
+
+body.theme-modern .modules-catalog-chip {
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+body.theme-modern .modules-catalog-chip:not(:disabled):hover {
+  border-color: rgba(13, 148, 136, 0.35);
+}
+body.theme-modern .modules-catalog-chip--active {
+  background: rgba(13, 148, 136, 0.12) !important;
+  border-color: rgba(13, 148, 136, 0.45) !important;
+  color: #0f766e !important;
+}

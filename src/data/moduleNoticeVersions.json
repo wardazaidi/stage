@@ -1,0 +1,116 @@
+{
+
+  "_default": { "version": "22.00", "date": "Mai 2026" },
+
+  "maSocieteModules": { "version": "25.13", "date": "Mai 2026" },
+
+  "dashboardAnalytics": { "version": "20.00", "date": "Mai 2026" },
+
+  "statistiques": { "version": "20.00", "date": "Mai 2026" },
+
+  "juridique": { "version": "25.01", "date": "Mai 2026" },
+
+  "social": { "version": "25.01", "date": "Mai 2026" },
+
+  "fiscal": { "version": "25.01", "date": "Mai 2026" },
+
+  "comptabiliteGenerale": { "version": "25.14", "date": "Mai 2026" },
+
+  "associes": { "version": "25.01", "date": "Mai 2026" },
+
+  "vehicules": { "version": "25.01", "date": "Mai 2026" },
+
+  "etablissements": { "version": "25.01", "date": "Mai 2026" },
+
+  "participations": { "version": "25.01", "date": "Mai 2026" },
+
+  "filiales": { "version": "25.01", "date": "Mai 2026" },
+
+  "etatAvancementFiches": { "version": "25.01", "date": "Mai 2026" },
+
+  "liensEtablissements": { "version": "24.00", "date": "Mai 2026" },
+
+  "lierSiret": { "version": "24.00", "date": "Mai 2026" },
+
+  "lierEtablissementSociete": { "version": "24.00", "date": "Mai 2026" },
+
+  "exercices": { "version": "25.01", "date": "Mai 2026" },
+
+  "exerciceActions": { "version": "23.00", "date": "Mai 2026" },
+
+  "exerciceCompletionIncomplete": { "version": "23.00", "date": "Mai 2026" },
+
+  "gestionDonneesExercices": { "version": "23.00", "date": "Mai 2026" },
+
+  "gestionCommerciale": { "version": "25.08", "date": "Mai 2026" },
+
+  "taxesImpots": { "version": "20.50", "date": "Mai 2026" },
+
+  "fraisKilometriques": { "version": "25.03", "date": "Mai 2026" },
+
+  "notesDeFrais": { "version": "25.03", "date": "Mai 2026" },
+
+  "documents": { "version": "25.08", "date": "Mai 2026" },
+
+  "documentsGen": { "version": "25.01", "date": "Mai 2026" },
+
+  "export": { "version": "20.50", "date": "Mai 2026" },
+
+  "importExcel": { "version": "25.03", "date": "Mai 2026" },
+
+  "importsEnAttente": { "version": "20.50", "date": "Mai 2026" },
+
+  "calendrier": { "version": "20.00", "date": "Mai 2026" },
+
+  "calendrierTaches": { "version": "20.00", "date": "Mai 2026" },
+
+  "workflow": { "version": "20.00", "date": "Mai 2026" },
+
+  "diagnostic": { "version": "20.00", "date": "Mai 2026" },
+
+  "donneesIncompletes": { "version": "20.00", "date": "Mai 2026" },
+
+  "calculatrice": { "version": "20.00", "date": "Mai 2026" },
+
+  "comparaison": { "version": "20.00", "date": "Mai 2026" },
+
+  "connexionsHistorique": { "version": "20.00", "date": "Mai 2026" },
+
+  "messagerie": { "version": "25.09", "date": "Mai 2026" },
+
+  "notifications": { "version": "25.09", "date": "Mai 2026" },
+
+  "accesExterne": { "version": "25.09", "date": "Mai 2026" },
+
+  "sauvegarde": { "version": "20.00", "date": "Mai 2026" },
+
+  "historique": { "version": "20.00", "date": "Mai 2026" },
+
+  "historiqueModifications": { "version": "20.00", "date": "Mai 2026" },
+
+  "parametres": { "version": "23.00", "date": "Mai 2026" },
+
+  "delaisParametres": { "version": "25.01", "date": "Mai 2026" },
+
+  "customTitles": { "version": "25.01", "date": "Mai 2026" },
+
+  "fieldsConfiguration": { "version": "25.01", "date": "Mai 2026" },
+
+  "gestionChamps": { "version": "25.01", "date": "Mai 2026" },
+
+  "profile": { "version": "20.00", "date": "Mai 2026" },
+
+  "utilisateursMaSociete": { "version": "25.09", "date": "Mai 2026" },
+
+  "gestionComptes": { "version": "20.00", "date": "Mai 2026" },
+
+  "workspaceAssignment": { "version": "25.00", "date": "Mai 2026" },
+
+  "administration": { "version": "20.00", "date": "Mai 2026" },
+
+  "about": { "version": "25.13", "date": "Mai 2026" },
+
+  "evolutionsRoadmap": { "version": "25.13", "date": "Mai 2026" }
+
+}
+

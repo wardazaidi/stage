@@ -1,0 +1,36 @@
+{
+  "name": "finaxis-react",
+  "private": true,
+  "version": "25.13.0",
+  "type": "module",
+  "scripts": {
+    "preindex": "node scripts/free-port.mjs 5176",
+    "index": "vite",
+    "dev": "npm run index",
+    "predev:api": "node scripts/free-port.mjs 3001",
+    "dev:api": "npm run dev --prefix server",
+    "dev:pg": "node scripts/dev-stack.mjs",
+    "db:init": "node scripts/init-database.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:watch": "vitest --watch",
+    "generate:pcg2026": "node scripts/generate-pcg2026-catalog.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^17.3.1",
+    "html2pdf.js": "^0.14.0",
+    "pg": "^8.20.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.22.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.2.1",
+    "concurrently": "^9.2.1",
+    "jsdom": "^24.0.0",
+    "vite": "^5.1.0",
+    "vitest": "^1.6.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(BASE=\"c:/Users/pyipa/Desktop/SOH/DEV/V3/SOH - Copy - Copy\" __NEW_LINE_9fb09f213c0f31bb__ echo \"=== wireImportExportTabsDelegation : garde flag ? ===\" sed -n '10611,10630p' \"$BASE/js/dashboard/dashboard.js\" __NEW_LINE_9fb09f213c0f31bb__ echo \"\" echo \"=== showView : appelle wireImportExportTabsDelegation ? ===\" sed -n '4505,4520p' \"$BASE/js/dashboard/dashboard.js\" __NEW_LINE_9fb09f213c0f31bb__ echo \"\" echo \"=== showView : nettoyage avant affichage ? ===\" grep -n \"cleanup\\\\|removeEvent\\\\|_wireImport\\\\|_importExportWired\" \"$BASE/js/dashboard/dashboard.js\")",
+      "Bash(__NEW_LINE_8233f6eb262593f5__ echo:*)",
+      "Read(//c/Users/pyipa/Desktop/SOH/DEV/V3/SOH - Copy - Copy/$BASE/js/dashboard/**)",
+      "Bash(xargs grep:*)"
+    ]
+  }
+}

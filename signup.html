@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="refresh" content="0;url=/signup" />
+  <title>Redirection…</title>
+  <script>
+    (function () {
+      try {
+        window.location.replace(window.location.origin + '/signup');
+      } catch (e) {
+        window.location.href = '/signup';
+      }
+    })();
+  </script>
+</head>
+<body>
+  <p>Redirection vers l&apos;inscription… <a href="/signup">Continuer</a></p>
+</body>
+</html>

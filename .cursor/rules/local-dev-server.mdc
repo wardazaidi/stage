@@ -1,0 +1,19 @@
+---
+description: Démarrage local de l'app React (entrée index.html)
+alwaysApply: true
+---
+
+# Serveur local — utiliser `index`, pas `dev`
+
+Pour lancer l'application frontend (Vite, entrée **`index.html`** à la racine) :
+
+```bash
+npm run index
+```
+
+Puis ouvrir **http://localhost:5176/** (ou laisser Vite ouvrir le navigateur).
+
+- **Ne pas** proposer ni exécuter `npm run dev` comme commande principale (`dev` redirige vers `index` pour compatibilité seulement).
+- Stack complète avec API : `npm run dev:pg` (frontend via `index` + API).
+- API seule : `npm run dev:api`.
+- **Interdit** : double-clic sur `index.html` (protocole `file://` → CORS, `app-brand.js` introuvable, `main.jsx` bloqué). Si l’utilisateur voit ces erreurs, lui indiquer `npm run index` + http://localhost:5176/

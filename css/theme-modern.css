@@ -1,0 +1,637 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Thème moderne — FINAXIS / WARDA (tokens + surfaces Hub + auth)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --modern-bg: radial-gradient(ellipse 120% 80% at 50% -10%, rgba(13, 148, 136, 0.09), transparent 52%),
+    radial-gradient(ellipse 70% 50% at 100% 20%, rgba(14, 165, 233, 0.06), transparent 45%),
+    linear-gradient(168deg, #eef6f7 0%, #e8f0fb 38%, #f4f8fc 100%);
+  --modern-surface: #ffffff;
+  --modern-surface-soft: #f6fafb;
+  --modern-border: rgba(15, 23, 42, 0.09);
+  --modern-text: #0a1020;
+  --modern-text-soft: #000000;
+  --modern-primary: #0d9488;
+  --modern-primary-strong: #0f766e;
+  --modern-accent-glow: rgba(45, 212, 191, 0.35);
+  --modern-ring: 0 0 0 3px rgba(13, 148, 136, 0.2);
+  --modern-shadow: 0 4px 24px -8px rgba(15, 23, 42, 0.12), 0 12px 40px -20px rgba(13, 148, 136, 0.08);
+  --modern-radius-lg: 20px;
+  --modern-radius-md: 14px;
+
+  /* Hub bandeau (référence pour overlays / badges) */
+  --hub-bg-deep: #060b14;
+  --hub-teal-mid: #0d4d44;
+  --hub-glass: rgba(255, 255, 255, 0.085);
+  --hub-glass-border: rgba(255, 255, 255, 0.16);
+
+  /* Vues natives React (consommées via style={{ color: 'var(--nv-…)' }}) */
+  --nv-ink: #0a1020;
+  --nv-ink-soft: #000000;
+  --nv-muted: #000000;
+  --nv-border: rgba(15, 23, 42, 0.08);
+  --nv-border-strong: rgba(15, 23, 42, 0.11);
+  --nv-card-bg: rgba(255, 255, 255, 0.94);
+  --nv-card-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 16px 48px -24px rgba(15, 23, 42, 0.14);
+  --nv-radius-lg: 18px;
+  --nv-radius-md: 14px;
+  --nv-radius-sm: 11px;
+  --nv-accent: #0d9488;
+  --nv-accent-2: #0891b2;
+  --nv-focus-ring: 0 0 0 3px rgba(13, 148, 136, 0.18);
+  --modern-title-black: #000000;
+  /* Libellés de champs & en-têtes de colonnes type « titre de champ » */
+  --nv-field-title: #1d4ed8;
+}
+
+html {
+  height: 100%;
+}
+
+body.theme-modern {
+  background: var(--modern-bg);
+  color: var(--modern-text);
+  --text-primary: var(--modern-text);
+  --text-secondary: #000000;
+  --text-muted: #000000;
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Titres de champs (labels) & en-têtes de tableaux — bleu produit */
+body.theme-modern .auth-container label,
+body.theme-modern .native-view-modern label:not(.sr-only),
+body.theme-modern .cal-fiscal label {
+  color: var(--nv-field-title) !important;
+  -webkit-text-fill-color: var(--nv-field-title) !important;
+}
+
+body.theme-modern .native-view-modern table thead th,
+body.theme-modern .select-co-table thead th {
+  color: var(--nv-field-title) !important;
+  -webkit-text-fill-color: var(--nv-field-title) !important;
+}
+
+body.theme-modern .dashboard-outlet-root label:not(.sr-only) {
+  color: var(--nv-field-title) !important;
+  -webkit-text-fill-color: var(--nv-field-title) !important;
+}
+
+body.theme-modern .dashboard-outlet-root table thead th {
+  color: var(--nv-field-title) !important;
+  -webkit-text-fill-color: var(--nv-field-title) !important;
+}
+
+/* Profondeur derrière le bandeau et le contenu dashboard */
+body.theme-modern .dashboard-layout-modern {
+  background: var(--modern-bg);
+  position: relative;
+  isolation: isolate;
+}
+
+body.theme-modern .dashboard-layout-modern::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 1;
+  background:
+    radial-gradient(circle at 18% 88%, rgba(13, 148, 136, 0.06) 0%, transparent 42%),
+    radial-gradient(circle at 92% 12%, rgba(14, 165, 233, 0.05) 0%, transparent 38%);
+}
+
+body.theme-modern .auth-container {
+  background: var(--modern-bg);
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body.theme-modern .auth-box {
+  width: 100%;
+  max-width: min(720px, 100%);
+  border-radius: var(--modern-radius-lg);
+  border: 1px solid var(--modern-border);
+  box-shadow: var(--modern-shadow);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.94) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.theme-modern .form-input,
+body.theme-modern .form-select,
+body.theme-modern .select-co-input {
+  border-radius: var(--modern-radius-md);
+  border-color: var(--modern-border);
+  background: #fff;
+  color: var(--modern-text);
+}
+
+body.theme-modern .form-input::placeholder,
+body.theme-modern .select-co-input::placeholder,
+body.theme-modern textarea::placeholder {
+  color: var(--modern-text-soft);
+  opacity: 1;
+}
+
+body.theme-modern .form-input:focus,
+body.theme-modern .form-select:focus,
+body.theme-modern .select-co-input:focus {
+  box-shadow: var(--modern-ring);
+  border-color: var(--modern-primary);
+}
+
+body.theme-modern .btn,
+body.theme-modern button.btn,
+body.theme-modern .btn-outline,
+body.theme-modern .btn-secondary,
+body.theme-modern .btn-primary {
+  border-radius: 12px;
+}
+
+body.theme-modern .btn-primary {
+  background: linear-gradient(135deg, var(--modern-primary), #0ea5a8 55%, #0891b2);
+  box-shadow: 0 8px 22px -8px rgba(13, 148, 136, 0.45);
+}
+
+/* Bandeau : complété par les styles inline du layout ; ce bloc affine hover/focus clavier */
+body.theme-modern .dashboard-topbar-modern {
+  position: relative;
+  z-index: 100;
+}
+
+body.theme-modern .native-view-modern {
+  background: transparent;
+  position: relative;
+  z-index: 1;
+}
+
+body.theme-modern .native-card-modern {
+  background: var(--modern-surface);
+  border: 1px solid var(--modern-border);
+  border-radius: var(--modern-radius-lg);
+  box-shadow: var(--modern-shadow);
+  color: var(--modern-text);
+}
+
+body.theme-modern .content-header h1 {
+  color: var(--modern-title-black) !important;
+  background: none !important;
+  -webkit-text-fill-color: var(--modern-title-black) !important;
+}
+
+/* v20.00 — normalisation globale des titres en noir (React + legacy + auth). */
+body.theme-modern h1,
+body.theme-modern h2,
+body.theme-modern h3,
+body.theme-modern .native-view-modern h1,
+body.theme-modern .native-view-modern h2,
+body.theme-modern .native-view-modern h3,
+body.theme-modern .native-view-modern h4,
+body.theme-modern .native-view-modern h5,
+body.theme-modern .native-view-modern h6,
+body.theme-modern.legacy-modern .main-content h1,
+body.theme-modern.legacy-modern .main-content h2,
+body.theme-modern.legacy-modern .main-content h3,
+body.theme-modern .auth-box h1,
+body.theme-modern .auth-box h2,
+body.theme-modern .auth-box h3 {
+  color: var(--modern-title-black) !important;
+  -webkit-text-fill-color: var(--modern-title-black) !important;
+}
+
+body.theme-modern .content-header p {
+  color: #000000 !important;
+}
+
+/* Sous-titres + commentaires : noir global */
+body.theme-modern .subtitle,
+body.theme-modern .header-subtitle,
+body.theme-modern .comment,
+body.theme-modern .comments,
+body.theme-modern .description,
+body.theme-modern .hint,
+body.theme-modern .help-text,
+body.theme-modern .cardMsg,
+body.theme-modern .dateLabel,
+body.theme-modern small,
+body.theme-modern p {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+body.theme-modern .stats-grid .stat-label,
+body.theme-modern .stats-grid .stat-card .stat-label {
+  color: #273549 !important;
+  font-weight: 700;
+}
+
+body.theme-modern .stats-grid .stat-value {
+  color: var(--modern-text) !important;
+}
+
+body.theme-modern .card .card-header h3,
+body.theme-modern .card .card-header h2,
+body.theme-modern .diagnostic-stats-header h3 {
+  color: var(--modern-text) !important;
+}
+
+body.theme-modern.legacy-modern .main-content h1,
+body.theme-modern.legacy-modern .main-content h2,
+body.theme-modern.legacy-modern .main-content h3,
+body.theme-modern.legacy-modern .main-content .stat-label,
+body.theme-modern.legacy-modern .main-content .stat-value {
+  color: var(--modern-text) !important;
+  -webkit-text-fill-color: var(--modern-text) !important;
+}
+
+body.theme-modern .sidebar-menu a.active,
+body.theme-modern .sidebar-menu a:hover,
+body.theme-modern .sidebar-menu a:focus,
+body.theme-modern .header-nav .sidebar-menu a.active,
+body.theme-modern .header-nav .sidebar-menu a:hover,
+body.theme-modern .header-nav .sidebar-menu a:focus,
+body.theme-modern .select-co-table tbody tr.select-co-tr-active,
+body.theme-modern .select-co-table tbody tr:hover,
+body.theme-modern .stat-card:hover,
+body.theme-modern .admin-stat-card-clickable:hover {
+  background: inherit !important;
+  box-shadow: none !important;
+  border-color: inherit !important;
+  transform: none !important;
+}
+
+body.theme-modern .sidebar-menu a::before,
+body.theme-modern .sidebar-menu a.active::before,
+body.theme-modern .sidebar-menu a:hover::before {
+  display: none !important;
+}
+
+body.theme-modern * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body.theme-modern ::selection {
+  background: transparent;
+  color: inherit;
+}
+
+body.theme-modern ::-moz-selection {
+  background: transparent;
+  color: inherit;
+}
+
+body.theme-modern.legacy-modern .dashboard-container,
+body.theme-modern.legacy-modern .main-content {
+  background: transparent;
+}
+
+body.theme-modern.legacy-modern .content-header,
+body.theme-modern.legacy-modern .user-header-top,
+body.theme-modern.legacy-modern .card,
+body.theme-modern.legacy-modern .section-card,
+body.theme-modern.legacy-modern .modal-content {
+  border-radius: var(--modern-radius-lg);
+  border: 1px solid var(--modern-border);
+  box-shadow: var(--modern-shadow);
+}
+
+body.theme-modern.legacy-modern .view-container {
+  background: transparent;
+}
+
+body.theme-modern.legacy-modern .table-modern,
+body.theme-modern.legacy-modern table {
+  border-color: var(--modern-border);
+}
+
+@media (max-width: 900px) {
+  body.theme-modern .auth-box {
+    border-radius: 18px;
+  }
+
+  body.theme-modern .native-card-modern {
+    border-radius: 16px;
+  }
+}
+
+/* ─── Barre verticale des modules (layout Hub) ───────────────────────────── */
+body.theme-modern .dashboard-main-shell {
+  position: relative;
+  z-index: 1;
+}
+
+body.theme-modern .dashboard-module-sidebar {
+  width: 278px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fafc 50%, #f0f5f8 100%);
+  border-right: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 6px 0 32px -18px rgba(15, 23, 42, 0.14);
+}
+
+body.theme-modern .dashboard-module-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 17px 18px 13px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  flex-shrink: 0;
+}
+
+body.theme-modern .dashboard-module-sidebar__brand-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+body.theme-modern .dashboard-module-sidebar__brand-text {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #0f172a;
+}
+
+body.theme-modern .dashboard-module-sidebar__search-wrap {
+  position: relative;
+  margin: 12px 12px 10px;
+  flex-shrink: 0;
+}
+
+body.theme-modern .dashboard-module-sidebar__search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+body.theme-modern .dashboard-module-sidebar__search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 11px 10px 34px;
+  border-radius: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.11);
+  font-size: 13px;
+  font-family: inherit;
+  background: #fff;
+  color: #0f172a;
+  outline: none;
+}
+
+body.theme-modern .dashboard-module-sidebar__search:focus {
+  border-color: rgba(13, 148, 136, 0.45);
+  box-shadow: var(--modern-ring);
+}
+
+body.theme-modern .dashboard-module-sidebar__nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+body.theme-modern .dashboard-module-sidebar__group {
+  margin-bottom: 14px;
+}
+
+body.theme-modern .dashboard-module-sidebar__group:last-child {
+  margin-bottom: 2px;
+}
+
+body.theme-modern .dashboard-module-sidebar__group-label {
+  padding: 10px 12px 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+body.theme-modern .dashboard-module-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  border: 1px solid transparent;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+body.theme-modern .dashboard-module-sidebar__link:hover {
+  background: rgba(13, 148, 136, 0.07);
+  color: #0f172a;
+  border-color: rgba(13, 148, 136, 0.12);
+}
+
+body.theme-modern .dashboard-module-sidebar__link--active {
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.32), rgba(14, 165, 233, 0.14)) !important;
+  border-color: rgba(13, 148, 136, 0.55) !important;
+  font-weight: 800 !important;
+  box-shadow:
+    inset 4px 0 0 0 #0d9488,
+    0 3px 18px rgba(13, 148, 136, 0.22);
+}
+
+body.theme-modern .dashboard-module-sidebar__emoji {
+  font-size: 17px;
+  line-height: 1;
+  flex-shrink: 0;
+  width: 26px;
+  text-align: center;
+}
+
+body.theme-modern .dashboard-module-sidebar__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.theme-modern .dashboard-module-sidebar__count {
+  flex-shrink: 0;
+  min-width: 20px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  color: #0f766e;
+  background: rgba(13, 148, 136, 0.14);
+  border: 1px solid rgba(13, 148, 136, 0.28);
+}
+
+body.theme-modern .dashboard-module-sidebar__link--active .dashboard-module-sidebar__count {
+  color: #fff;
+  background: rgba(15, 118, 110, 0.85);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+body.theme-modern .dashboard-module-sidebar__empty {
+  padding: 12px 14px;
+  font-size: 12px;
+  color: #64748b;
+  margin: 0;
+}
+
+body.theme-modern .dashboard-main-stage {
+  background: transparent;
+}
+
+/* v20.00 — refonte visuelle globale modules + vues */
+body.theme-modern-v20 .dashboard-topbar-modern {
+  background: linear-gradient(118deg, #faf6ef 0%, #f2ebe0 48%, #e9dfd2 100%) !important;
+  border-bottom: 1px solid rgba(120, 90, 70, 0.14) !important;
+  box-shadow:
+    0 10px 32px rgba(90, 70, 50, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82) !important;
+}
+
+body.theme-modern-v20 .dashboard-module-sidebar {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 46%, #edf9f7 100%);
+}
+
+body.theme-modern-v20 .native-view-modern {
+  padding-bottom: 34px;
+}
+
+body.theme-modern-v20 .native-card-modern,
+body.theme-modern-v20 .card,
+body.theme-modern-v20 .section-card {
+  border-radius: 20px;
+}
+
+/* Texte noir partout dans les modules (sidebar + contenu vues). */
+body.theme-modern .dashboard-module-sidebar,
+body.theme-modern .dashboard-module-sidebar *,
+body.theme-modern .dashboard-main-stage,
+body.theme-modern .dashboard-main-stage *,
+body.theme-modern .native-view-modern,
+body.theme-modern .native-view-modern *,
+body.theme-modern.legacy-modern .main-content,
+body.theme-modern.legacy-modern .main-content * {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+/* Vue courante dans la barre latérale : lisible malgré la règle « texte noir » ci-dessus */
+body.theme-modern .dashboard-module-sidebar__link--active .dashboard-module-sidebar__label {
+  color: #047857 !important;
+  -webkit-text-fill-color: #047857 !important;
+  font-weight: 800 !important;
+}
+
+body.theme-modern .dashboard-module-sidebar__link--active .dashboard-module-sidebar__emoji {
+  filter: saturate(1.15);
+}
+
+/* ── Page connexion (Login.jsx · login-page-shell) ─────────────────────────── */
+body.theme-modern .login-page-shell.auth-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(20px, 5vw, 48px) clamp(14px, 4vw, 28px);
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse 100% 55% at 50% -12%, rgba(99, 102, 241, 0.13) 0%, transparent 52%),
+    radial-gradient(circle at 0% 100%, rgba(13, 148, 136, 0.1) 0%, transparent 42%),
+    radial-gradient(circle at 100% 55%, rgba(14, 165, 233, 0.07) 0%, transparent 40%),
+    var(--modern-bg, #f8fafc);
+}
+
+body.theme-modern .login-page-shell .auth-box {
+  max-width: min(460px, 100%);
+  padding: clamp(22px, 4vw, 36px) clamp(18px, 4vw, 32px);
+}
+
+body.theme-modern .login-page-shell .login-hero-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+body.theme-modern .login-page-shell .login-badge-secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0f766e !important;
+  -webkit-text-fill-color: #0f766e !important;
+  background: linear-gradient(135deg, rgba(240, 253, 250, 1) 0%, rgba(204, 251, 241, 0.7) 100%);
+  border: 1px solid rgba(45, 212, 191, 0.42);
+  box-shadow: 0 2px 10px rgba(13, 148, 136, 0.1);
+  margin-bottom: 16px;
+}
+
+@media (max-width: 900px) {
+  body.theme-modern .dashboard-module-sidebar {
+    width: 76px;
+  }
+
+  body.theme-modern .dashboard-module-sidebar__brand-text,
+  body.theme-modern .dashboard-module-sidebar__search-wrap,
+  body.theme-modern .dashboard-module-sidebar__label,
+  body.theme-modern .dashboard-module-sidebar__group-label {
+    display: none;
+  }
+
+  body.theme-modern .dashboard-module-sidebar__brand {
+    justify-content: center;
+    padding: 14px 8px;
+  }
+
+  body.theme-modern .dashboard-module-sidebar__nav {
+    padding: 6px 7px 14px;
+  }
+
+  body.theme-modern .dashboard-module-sidebar__link {
+    justify-content: center;
+    padding: 12px 8px;
+  }
+
+  body.theme-modern .dashboard-module-sidebar__link--active {
+    box-shadow:
+      inset 0 -4px 0 0 #0d9488,
+      0 2px 14px rgba(13, 148, 136, 0.28) !important;
+  }
+
+  body.theme-modern .dashboard-module-sidebar__emoji {
+    width: auto;
+    font-size: 21px;
+  }
+}

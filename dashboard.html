@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/core/app-brand.js"></script>
+    <script>
+      document.title = window.__APP_BRAND__.titleDashboard();
+      document.addEventListener('DOMContentLoaded', function () {
+        var el = document.querySelector('.header-brand-subtitle');
+        if (el) el.textContent = window.__APP_BRAND__.APP_DISPLAY_NAME;
+      });
+    </script>
+    <script>
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search || '');
+          var inIframe = window.self !== window.top;
+          var hub = q.get('hub') === '1';
+          /* Hors iframe HUB : tout passe par l’application React (SPA). */
+          if (!inIframe && !hub) {
+            function normalizeView(v) {
+              var raw = String(v || '').trim();
+              if (!raw) return 'maSocieteModules';
+              if (raw === 'maSociete' || raw === 'dossierPermanent') return 'maSocieteModules';
+              return raw;
+            }
+            var view = normalizeView(q.get('view'));
+            window.location.replace('/dashboard/' + encodeURIComponent(view));
+            return;
+          }
+          if (hub || inIframe) {
+            document.documentElement.classList.add('hub-shell');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/theme-modern.css">
+    <!-- Preload des scripts critiques pour chargement plus rapide -->
+    <link rel="preload" href="js/core/storage-manager.js" as="script">
+    <link rel="preload" href="js/core/dataManager.js" as="script">
+    <link rel="preload" href="js/dashboard/dashboard.js" as="script">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="theme-modern legacy-modern">
+    <!-- Indicateur de chargement global (visible dès le chargement de la page pour un retour visuel immédiat) -->
+    <div id="globalLoader" style="position: fixed; top: 0; left: 0; right: 0; height: 3px; background: rgba(0,0,0,0.06); z-index: 9999;">
+        <div id="globalLoaderBar" style="height: 100%; width: 30%; background: linear-gradient(90deg, var(--primary-color, #6366f1), #8b5cf6); animation: loading-bar 0.7s ease-in-out infinite; border-radius: 0 2px 2px 0;"></div>
+    </div>
+    <style>@keyframes loading-bar { 0%, 100% { transform: translateX(-100%); } 50% { transform: translateX(350%); } }</style>
+
+    <div class="dashboard-container">
+        <!-- Contenu Principal -->
+        <main class="main-content">
+            <!-- Header : logo, nav, user, déconnexion -->
+            <div class="user-header-top">
+                <div class="header-top-row">
+                    <div class="header-brand">
+                        <h2 class="header-brand-title">ST Stripe <span class="header-version" id="headerVersion">v—</span></h2>
+                    </div>
+                    <div class="header-quick-bar" id="headerQuickBar" aria-label="Complétion du dossier">
+                        <button type="button" id="hubCompletionBtn" class="hub-completion-header__btn" title="Taux global de complétion (détail au clic)" aria-label="Ouvrir le détail du taux de complétion">
+                            <span class="hub-completion-header__icon" aria-hidden="true">📊</span>
+                            <span class="hub-completion-header__label">Global</span>
+                            <span class="hub-completion-header__pct" id="hubCompletionPct">—</span><span class="hub-completion-header__suffix">%</span>
+                        </button>
+                    </div>
+                    <div class="header-right">
+                        <div class="user-header-info">
+                            <div class="user-header-details">
+                                <div class="user-header-name" id="userHeaderName">—</div>
+                            </div>
+                        </div>
+                        <button id="logoutBtnHeader" class="btn btn-secondary btn-sm">
+                            ⏏ Déconnexion
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Header (titre de page) -->
+            <div class="content-header">
+                <div class="content-header-title">
+                    <h1 id="pageTitle">Mon Profil</h1>
+                    <p id="pageDescription">Gérez vos informations personnelles et professionnelles</p>
+                </div>
+                <div class="content-header-actions" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <div id="exerciceNavigatorBar" class="exercice-navigator-bar exercice-navigator-in-header hidden" style="display: inline-flex;">
+                        <button type="button" id="exerciceNavigatorFab" class="exercice-navigator-fab" title="Changer d'exercice" aria-label="Changer d'exercice" aria-haspopup="dialog" aria-expanded="false">
+                            <span class="exercice-navigator-fab-icon" aria-hidden="true">📅</span>
+                            <span id="exerciceNavigatorFabLabel" class="exercice-navigator-fab-label">Exercice</span>
+                            <span class="exercice-navigator-fab-chevron" aria-hidden="true">▼</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bandeau d'Information - Tâches et Données à Compléter -->
+            <div id="infoBanner" class="info-banner" style="display: none; margin: 20px 24px; position: relative; z-index: 5; animation: slideDown 0.4s ease-out;">
+                <div class="info-banner-inner" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 24px; border-radius: 20px; box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3); position: relative; overflow: hidden;">
+                    <!-- Effets de fond -->
+                    <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: rgba(255, 255, 255, 0.1); border-radius: 50%;"></div>
+                    <div style="position: absolute; bottom: -30px; left: -30px; width: 150px; height: 150px; background: rgba(255, 255, 255, 0.1); border-radius: 50%;"></div>
+                    <!-- En-tête -->
+                    <div class="info-banner-header" style="position: relative; z-index: 2; display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+                        <div style="display: flex; align-items: center; gap: 16px; min-width: 0;">
+                            <div style="width: 56px; height: 56px; background: rgba(255, 255, 255, 0.2); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 28px; backdrop-filter: blur(10px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); flex-shrink: 0;">
+                                📋
+                            </div>
+                            <div style="min-width: 0;">
+                                <h3 style="margin: 0; font-size: 22px; font-weight: 700; color: white; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);">
+                                    Tâches et Informations à Traiter
+                                </h3>
+                                <p class="info-banner-subtitle" style="margin: 4px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.9);">
+                                    Actions requises pour compléter votre profil
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="info-banner-body" style="position: relative; z-index: 1;">
+                        <div id="infoBannerContent" style="display: grid; gap: 12px;">
+                            <!-- Rempli dynamiquement -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <style>
+                @keyframes slideDown {
+                    from {
+                        opacity: 0;
+                        transform: translateY(-20px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+            </style>
+
+            <!-- VUE: MON PROFIL – Layout unifié (hero + toolbar par ViewLayout) -->
+            <div id="profileView" class="view-container view-profile">
+                <div class="profile-score-block profile-score-block--extended" id="profileScoreBlock">
+                    <p class="profile-score-overview-label" id="profileScoreOverview">Synthèse — tout le profil sur une seule page</p>
+                    <div class="profile-synthese-layout">
+                        <div class="profile-synthese-col profile-synthese-col--score">
+                            <div class="profile-score-ring-wrap">
+                                <svg class="profile-score-ring" viewBox="0 0 120 120" aria-hidden="true">
+                                    <circle class="profile-score-ring-bg" cx="60" cy="60" r="54" fill="none" stroke-width="10"/>
+                                    <circle id="profileScoreCircle" class="profile-score-ring-fill" cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-dasharray="339.292" stroke-dashoffset="339.292"/>
+                                </svg>
+                                <div class="profile-score-value-wrap">
+                                    <span id="profileScoreValue" class="profile-score-value">—</span>
+                                    <span class="profile-score-label">Sections</span>
+                                </div>
+                            </div>
+                            <p class="profile-score-message" id="profileScoreMessage">Actualisez pour afficher les indicateurs.</p>
+                        </div>
+                        <div class="profile-synthese-col profile-synthese-col--person" id="profileSynthesePersonWrap">
+                            <div class="profile-synthese-person-head">
+                                <div class="profile-synthese-person-head-text">
+                                    <p class="profile-panel-kicker">Données de la personne</p>
+                                    <h4 class="profile-synthese-person-title">Identité et coordonnées</h4>
+                                    <p class="profile-panel-desc">Identité, coordonnées et statut <strong>Associé</strong> (si applicable) — même zone en <strong>consultation</strong> ou <strong>modification</strong> (boutons à droite). En édition, enregistrement automatique.</p>
+                                </div>
+                                <div id="profilePersonnelActions" class="profile-actions profile-synthese-actions" style="display: flex; align-items: center; gap: 10px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end;">
+                                    <!-- Rempli par displayProfile (Modifier / auto-save) -->
+                                </div>
+                            </div>
+                            <div class="info-grid" id="profileInfoPersonnel" style="display: grid; gap: 16px;">
+                                <!-- Rempli dynamiquement par displayProfile -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-synthese-stack">
+                        <section id="profileSecurityBlock" class="profile-synthese-section" aria-labelledby="profileSecurityHeading">
+                            <h4 id="profileSecurityHeading" class="profile-synthese-section-title">Sécurité — mot de passe &amp; associé</h4>
+                            <p style="margin: 0 0 14px; font-size: 12px; color: var(--text-secondary);">Mot de passe de connexion (identifiant = email saisi dans la zone <strong>Identité et coordonnées</strong>). Saisissez deux fois pour confirmer.</p>
+                            <div class="form-row" style="display: flex; flex-wrap: wrap; gap: 16px;">
+                                <div class="form-group" style="flex: 1; min-width: 220px;">
+                                    <label for="profilePassword">Nouveau mot de passe</label>
+                                    <div style="position: relative;">
+                                        <input type="password" id="profilePassword" class="form-input" placeholder="Laisser vide pour ne pas changer" autocomplete="new-password">
+                                        <button 
+                                            type="button" 
+                                            id="btnToggleEditPassword"
+                                            onclick="toggleProfilePassword()" 
+                                            style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: var(--primary-color); color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.3s ease;"
+                                            title="Afficher/Masquer le mot de passe"
+                                        >
+                                            👁️ Afficher
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="form-group" style="flex: 1; min-width: 220px;">
+                                    <label for="profilePasswordConfirm">Confirmer le mot de passe</label>
+                                    <input type="password" id="profilePasswordConfirm" class="form-input" placeholder="Répétez le nouveau mot de passe" autocomplete="new-password">
+                                </div>
+                            </div>
+                            <button 
+                                type="button" 
+                                onclick="generatePassword()" 
+                                style="margin-top: 8px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);"
+                                onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(59, 130, 246, 0.4)';"
+                                onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(59, 130, 246, 0.3)';"
+                                title="Générer un mot de passe sécurisé automatiquement"
+                            >
+                                🔐 Générer un mot de passe
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="saveProfileCredentials()" style="margin-top: 12px;">💾 Enregistrer le mot de passe</button>
+                        </section>
+
+                        <section id="profileRoleElevationSection" class="profile-synthese-section" style="display: none;" aria-labelledby="profileRoleElevHeading">
+                            <h4 id="profileRoleElevHeading" class="profile-synthese-section-title"><span aria-hidden="true">🔓</span> Élévation de rôle</h4>
+                            <p class="profile-synthese-section-desc">Pour les comptes non super-admin : changement de rôle avec validation du mot de passe Super-Administrateur.</p>
+                            <div id="profileRoleElevationContent"></div>
+                        </section>
+
+                        <section id="profileStatutSocieteCard" class="profile-synthese-section" aria-labelledby="profileStatutHeading">
+                            <h4 id="profileStatutHeading" class="profile-synthese-section-title"><span aria-hidden="true">🏢</span> Statut de la société</h4>
+                            <p class="profile-synthese-section-desc">Complétude des vues Juridique, Social et Fiscal pour la société et l’exercice en cours.</p>
+                            <div id="profileStatutSociete">
+                                <!-- Rempli dynamiquement -->
+                            </div>
+                        </section>
+
+                        <section id="profileIdentifiantsUniquesCard" class="profile-synthese-section" style="display: none;" aria-labelledby="profileIdsHeading">
+                            <h4 id="profileIdsHeading" class="profile-synthese-section-title"><span aria-hidden="true">🔑</span> Identifiants uniques</h4>
+                            <p class="profile-synthese-section-desc">Codes internes (société, associés, établissements, participations, clients si concerné).</p>
+                            <div id="profileIdentifiantsUniques">
+                                <!-- Rempli dynamiquement -->
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VUE: UTILISATEURS MA SOCIÉTÉ -->
+            <div id="utilisateursMaSocieteView" class="view-container hidden view-ums">
+                <!-- Carte Choix : Afficher ou Créer -->
+                <div id="umsCardChoice" class="card ums-card-shell ums-card-shell--violet">
+                    <div class="ums-card-shell__accent" aria-hidden="true"></div>
+                    <div class="card-header ums-card-shell__header ums-card-shell__header--violet">
+                        <div class="ums-hero-intro">
+                            <div class="ums-hero-intro__icon" aria-hidden="true">👥</div>
+                            <div>
+                                <h3 class="ums-hero-intro__title">Utilisateurs Ma Société</h3>
+                                <p class="ums-hero-intro__subtitle">Gérez les comptes, les droits et les accès multi-sociétés depuis un hub clair.</p>
+                            </div>
+                        </div>
+                        <p class="ums-hero-intro__hint">Choisissez une action ci-dessous</p>
+                    </div>
+                    <div class="card-body ums-card-shell__body">
+                        <div class="ums-choice-grid" role="group" aria-label="Actions utilisateurs">
+                            <button type="button" class="ums-action-tile ums-action-tile--indigo" id="umsBtnAfficher">
+                                <span class="ums-action-tile__icon" aria-hidden="true">📋</span>
+                                <span class="ums-action-tile__title">Liste des utilisateurs</span>
+                                <span class="ums-action-tile__desc" id="umsBtnAfficherDesc">Voir et gérer la liste des utilisateurs existants</span>
+                            </button>
+                            <button type="button" class="ums-action-tile ums-action-tile--emerald" id="umsBtnCreer">
+                                <span class="ums-action-tile__icon" aria-hidden="true">➕</span>
+                                <span class="ums-action-tile__title">Créer un utilisateur</span>
+                                <span class="ums-action-tile__desc">Ajouter un compte avec identifiant et mot de passe</span>
+                            </button>
+                            <button type="button" class="ums-action-tile ums-action-tile--teal" id="umsBtnDroits">
+                                <span class="ums-action-tile__icon" aria-hidden="true">🔐</span>
+                                <span class="ums-action-tile__title">Droits des modules</span>
+                                <span class="ums-action-tile__desc">Configurer les écrans accessibles par utilisateur</span>
+                            </button>
+                            <button type="button" class="ums-action-tile ums-action-tile--violet" id="umsBtnSocietes">
+                                <span class="ums-action-tile__icon" aria-hidden="true">🏢</span>
+                                <span class="ums-action-tile__title">Affectation des sociétés</span>
+                                <span class="ums-action-tile__desc" id="umsBtnSocietesDesc">Définir quelles sociétés chaque utilisateur peut ouvrir</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Carte Créer un utilisateur -->
+                <div id="umsCardCreate" class="card ums-card-shell ums-card-shell--violet" style="display: none;">
+                    <div class="ums-card-shell__accent" aria-hidden="true"></div>
+                    <div class="card-header ums-card-shell__header ums-card-shell__header--violet ums-card-shell__header--row">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <button type="button" class="btn btn-outline btn-sm" style="padding: 6px 12px;" onclick="umsRetourAuChoix()">← Retour</button>
+                            <h3 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 12px;">
+                                <span style="font-size: 28px;">➕</span>
+                                <span>Créer un utilisateur</span>
+                            </h3>
+                        </div>
+                    </div>
+                    <div class="card-body ums-card-shell__body">
+                        <div id="umsFormContainer"><!-- Rempli dynamiquement --></div>
+                    </div>
+                </div>
+                <!-- Carte Utilisateurs existants -->
+                <div id="umsCardList" class="card ums-card-shell ums-card-shell--green" style="display: none;">
+                    <div class="ums-card-shell__accent ums-card-shell__accent--green" aria-hidden="true"></div>
+                    <div class="card-header ums-card-shell__header ums-card-shell__header--green ums-card-toolbar-wrap">
+                        <div class="ums-card-toolbar">
+                            <button type="button" id="umsBtnRetourListe" class="btn btn-outline btn-sm" style="padding: 6px 12px;" onclick="umsRetourAuChoix()">← Retour</button>
+                            <h3 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 12px;">
+                                <span style="font-size: 28px;">📋</span>
+                                <span>Utilisateurs existants</span>
+                                <span id="umsUsersCount" class="badge badge-info" style="margin-left: 8px;">0</span>
+                            </h3>
+                            <div id="umsHeaderEnAttenteBtns" style="display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto;">
+                                <!-- Boutons Tout cocher / Supprimer (affichés si utilisateurs en attente) -->
+                            </div>
+                            <button type="button" id="umsBtnToutSupprimer" class="btn btn-outline btn-sm" style="padding: 6px 14px; border-color: #b91c1c; color: #b91c1c; font-weight: 600; display: none;" onclick="umsSupprimerTousEnAttente()" title="Supprimer tous les utilisateurs en attente">🗑️ Tout supprimer (attente)</button>
+                            <button type="button" id="umsBtnToutDesactiverExistants" class="btn btn-outline btn-sm" style="padding: 6px 14px; border-color: #ef4444; color: #ef4444; font-weight: 600; display: none;" onclick="umsDesactiverTousUtilisateursExistants()" title="Désactiver tous les autres utilisateurs Ma Société">✗ Tout désactiver</button>
+                            <button type="button" id="umsBtnToutSupprimerExistants" class="btn btn-outline btn-sm" style="padding: 6px 14px; border-color: #b91c1c; color: #b91c1c; font-weight: 600; display: none;" onclick="umsSupprimerTousUtilisateursExistants()" title="Supprimer définitivement tous les autres utilisateurs Ma Société">🗑️ Tout supprimer (existants)</button>
+                            <button type="button" id="umsBtnCreerDepuisListe" class="btn btn-primary btn-sm" style="padding: 6px 14px; display: none;" onclick="umsCreerNouveau()">➕ Créer un nouveau</button>
+                        </div>
+                    </div>
+                    <div class="card-body ums-card-shell__body">
+                        <div id="umsListEnAttente" style="display: none;"></div>
+                        <div id="umsSearchExistantsBar" class="ums-search-bar" style="display: none;">
+                            <input type="text" id="umsSearchExistants" class="form-input ums-search-input" placeholder="Rechercher par nom, prénom, email ou identifiant…" oninput="typeof debounceRefreshUmsList==='function'&&debounceRefreshUmsList()">
+                        </div>
+                        <div id="umsExistantsActionsBar" class="ums-bulk-actions"><!-- Boutons Tout cocher / Supprimer les sélectionnés (existants) --></div>
+                        <div id="umsListUsers"><!-- Rempli dynamiquement --></div>
+                        <div id="umsListUsersPagination" class="ums-pagination"></div>
+                    </div>
+                </div>
+                <!-- Carte Droits d'accès aux modules -->
+                <div id="umsCardDroits" class="card ums-card-shell ums-card-shell--teal" style="display: none;">
+                    <div class="ums-card-shell__accent ums-card-shell__accent--teal" aria-hidden="true"></div>
+                    <div class="card-header ums-card-shell__header ums-card-shell__header--teal ums-card-shell__header--row">
+                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            <button type="button" id="umsDroitsBtnRetour" class="btn btn-outline btn-sm" style="padding: 6px 12px;" onclick="umsRetourAuChoix()">← Retour</button>
+                            <h3 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 12px;">
+                                <span style="font-size: 28px;">🔐</span>
+                                <span id="umsDroitsTitre">Droits d'accès aux modules</span>
+                            </h3>
+                        </div>
+                    </div>
+                    <div class="card-body ums-card-shell__body">
+                        <div id="umsDroitsContent"><!-- Rempli dynamiquement --></div>
+                    </div>
+                </div>
+                <!-- Carte Affectation des sociétés (utilisateurs délégués) -->
+                <div id="umsCardSocietes" class="card ums-card-shell ums-card-shell--purple" style="display: none;">
+                    <div class="ums-card-shell__accent ums-card-shell__accent--purple" aria-hidden="true"></div>
+                    <div class="card-header ums-card-shell__header ums-card-shell__header--purple ums-card-shell__header--row">
+                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                            <button type="button" id="umsSocietesBtnRetour" class="btn btn-outline btn-sm" style="padding: 6px 12px;" onclick="umsRetourAuChoix()">← Retour</button>
+                            <h3 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 12px;">
+                                <span style="font-size: 28px;">🏢</span>
+                                <span id="umsSocietesTitre">Affectation des sociétés</span>
+                            </h3>
+                        </div>
+                    </div>
+                    <div class="card-body ums-card-shell__body">
+                        <div id="umsSocietesContent"><!-- Rempli dynamiquement --></div>
+                    </div>
+                </div>
+                <!-- Carte SIRET gérés par l'utilisateur -->
+                <div id="umsCardSirets" class="card ums-card-shell ums-card-shell--sky" style="display: none;">
+                    <div class="ums-card-shell__accent ums-card-shell__accent--sky" aria-hidden="true"></div>
+                    <div class="card-header ums-card-shell__header ums-card-shell__header--sky">
+                        <h3 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 28px;">🔢</span>
+                            <span>SIRET dans la base</span>
+                            <span id="umsSiretsCount" class="badge badge-info" style="margin-left: 8px;">0</span>
+                        </h3>
+                    </div>
+                    <div class="card-body ums-card-shell__body">
+                        <p class="ums-lead-text">La <strong>société principale</strong> (siège) est affichée à part ; les autres SIRET (exercices, établissements, participations) sont listés dans le tableau.</p>
+                        <div id="umsListSirets"><!-- Rempli dynamiquement --></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VUE: EXERCICES – Structure hyper puissante -->
+            <div id="maSocieteView" class="view-container hidden view-ma-societe">
+                <div id="maSocieteContent"><!-- Rempli dynamiquement par initMaSocieteView --></div>
+            </div>
+            <div id="maSocieteModulesView" class="view-container hidden view-ma-societe-modules">
+                <div id="maSocieteModulesContent"><!-- Rempli dynamiquement par initMaSocieteModulesView --></div>
+            </div>
+            <!-- VUE: EXERCICES – Layout unifié (hero + toolbar par ViewLayout) -->
+            <div id="exercicesView" class="view-container hidden view-exercices">
+                <div class="exercices-score-block" id="exercicesScoreBlock">
+                    <div class="exercices-score-ring-wrap">
+                        <svg class="exercices-score-ring" viewBox="0 0 120 120" aria-hidden="true">
+                            <circle class="exercices-score-ring-bg" cx="60" cy="60" r="54" fill="none" stroke-width="10"/>
+                            <circle id="exercicesScoreCircle" class="exercices-score-ring-fill" cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-dasharray="339.292" stroke-dashoffset="339.292"/>
+                        </svg>
+                        <div class="exercices-score-value-wrap">
+                            <span id="exercicesScoreValue" class="exercices-score-value">—</span>
+                            <span class="exercices-score-label">EXERCICES</span>
+                        </div>
+                    </div>
+                    <p class="exercices-score-message" id="exercicesScoreMessage">Actualisez pour afficher les statistiques.</p>
+                </div>
+
+                <!-- Section repliable : Liste des exercices -->
+                <div class="exercices-section" id="exercicesSectionMain">
+                    <div class="exercices-section-header exercices-section-toggle" role="button" tabindex="0">
+                        <span class="exercices-section-icon">📋</span>
+                        <h3 class="exercices-section-title">Tous les EXERCICES</h3>
+                        <span class="exercices-section-chevron">▼</span>
+                    </div>
+                    <div class="exercices-section-body">
+                        <div class="card exercices-card-modern">
+                            <div class="card-body exercices-card-body">
+                                <div id="exercicesList" class="exercice-list"><!-- Rempli par exercice-manager.js --></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VUE: ACTIONS SUR L'EXERCICE — contenu injecté par initExerciceActionsView -->
+            <div id="exerciceActionsView" class="view-container hidden view-exercice-actions"></div>
+
+            <!-- VUE: EXERCICE INCOMPLET (création suivant ou précédent bloquée) — initExerciceCompletionIncompleteView -->
+            <div id="exerciceCompletionIncompleteView" class="view-container hidden view-exercice-completion-incomplete"></div>
+
+            <!-- VUE: DIAGNOSTIC D'INTÉGRITÉ – Layout unifié (hero par ViewLayout, Lancer = heroAction) -->
+            <div id="diagnosticView" class="view-container hidden view-diagnostic">
+                <!-- Actions Export / Copier / Modules (dans le contenu pour bindings) -->
+                <div class="diagnostic-content-actions view-toolbar-system" style="margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                    <div class="diagnostic-export-wrap" id="diagnosticExportWrap" style="display: none;">
+                        <button id="btnExportDiagnosticToggle" class="btn btn-outline btn-sm" title="Exporter le rapport" aria-haspopup="true" aria-expanded="false">📥 Exporter</button>
+                        <div id="diagnosticExportMenu" class="diagnostic-export-menu hidden" role="menu">
+                            <button type="button" class="diagnostic-export-item" data-export="json">📄 JSON</button>
+                            <button type="button" class="diagnostic-export-item" data-export="csv">📊 CSV (Excel)</button>
+                        </div>
+                    </div>
+                    <button id="btnCopyDiagnosticSummary" class="btn btn-outline btn-sm" title="Copier le résumé" style="display: none;">📋 Copier le résumé</button>
+                    <a href="#" class="view-toolbar-link btn btn-outline btn-sm" data-view="maSocieteModules" title="Ouvrir les modules de la société">🧩 Modules</a>
+                </div>
+                <!-- Barre de progression (pendant l'analyse) -->
+                <div id="diagnosticProgressWrap" class="diagnostic-progress-wrap hidden">
+                    <div class="diagnostic-progress-bar"><div id="diagnosticProgressFill" class="diagnostic-progress-fill"></div></div>
+                    <p id="diagnosticProgressLabel" class="diagnostic-progress-label">Analyse en cours...</p>
+                </div>
+
+                <!-- Bloc Score + Stats (affiché après un diagnostic) -->
+                <div class="diagnostic-dashboard" id="diagnosticDashboard" style="display: none;">
+                    <div class="diagnostic-score-block">
+                        <div class="diagnostic-score-ring-wrap">
+                            <svg class="diagnostic-score-ring" viewBox="0 0 120 120" aria-hidden="true">
+                                <circle class="diagnostic-score-ring-bg" cx="60" cy="60" r="54" fill="none" stroke-width="10"/>
+                                <circle id="diagnosticScoreCircle" class="diagnostic-score-ring-fill" cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-dasharray="339.292" stroke-dashoffset="0"/>
+                            </svg>
+                            <div class="diagnostic-score-value-wrap">
+                                <span id="diagnosticScoreValue" class="diagnostic-score-value">—</span>
+                                <span class="diagnostic-score-suffix">%</span>
+                                <span class="diagnostic-score-label">Intégrité</span>
+                            </div>
+                        </div>
+                        <p id="diagnosticScoreMessage" class="diagnostic-score-message"></p>
+                        <p id="diagnosticLastRun" class="diagnostic-last-run" style="display: none;"></p>
+                    </div>
+                    <div class="card diagnostic-stats-card diagnostic-stats-inline">
+                        <div class="card-body">
+                            <div class="diagnostic-stats-grid">
+                                <div class="diagnostic-stat-item diagnostic-stat-comptes">
+                                    <span class="diagnostic-stat-icon">👤</span>
+                                    <span class="diagnostic-stat-label">Espace personnel</span>
+                                    <span class="diagnostic-stat-value" id="statsComptes">1</span>
+                                </div>
+                                <div class="diagnostic-stat-item diagnostic-stat-exercices">
+                                    <span class="diagnostic-stat-icon">📅</span>
+                                    <span class="diagnostic-stat-label">EXERCICES</span>
+                                    <span class="diagnostic-stat-value" id="statsExercices">0</span>
+                                </div>
+                                <div class="diagnostic-stat-item diagnostic-stat-utilisateurs">
+                                    <span class="diagnostic-stat-icon">👥</span>
+                                    <span class="diagnostic-stat-label">Utilisateurs</span>
+                                    <span class="diagnostic-stat-value" id="statsUtilisateurs">0</span>
+                                </div>
+                                <div class="diagnostic-stat-item diagnostic-stat-ok">
+                                    <span class="diagnostic-stat-icon">✅</span>
+                                    <span class="diagnostic-stat-label">OK</span>
+                                    <span class="diagnostic-stat-value" id="statsOK">0</span>
+                                </div>
+                                <div class="diagnostic-stat-item diagnostic-stat-critiques">
+                                    <span class="diagnostic-stat-icon">🔴</span>
+                                    <span class="diagnostic-stat-label">Critiques</span>
+                                    <span class="diagnostic-stat-value" id="statsCritiques">0</span>
+                                </div>
+                                <div class="diagnostic-stat-item diagnostic-stat-avertissements">
+                                    <span class="diagnostic-stat-icon">🟡</span>
+                                    <span class="diagnostic-stat-label">Avertissements</span>
+                                    <span class="diagnostic-stat-value" id="statsAvertissements">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barre Filtres + Recherche (visible quand il y a des vérifications) -->
+                <div class="diagnostic-toolbar" id="diagnosticToolbar" style="display: none;">
+                    <div class="diagnostic-toolbar-filters">
+                        <label class="diagnostic-filter-chip diagnostic-filter-chip-all active" data-filter="all">
+                            <input type="radio" name="diagnosticFilter" value="all" checked>
+                            <span>Tout</span>
+                        </label>
+                        <label class="diagnostic-filter-chip" data-filter="ok">
+                            <input type="radio" name="diagnosticFilter" value="ok">
+                            <span>✅ OK</span>
+                        </label>
+                        <label class="diagnostic-filter-chip" data-filter="critique">
+                            <input type="radio" name="diagnosticFilter" value="critique">
+                            <span>🔴 Critique</span>
+                        </label>
+                        <label class="diagnostic-filter-chip" data-filter="avertissement">
+                            <input type="radio" name="diagnosticFilter" value="avertissement">
+                            <span>🟡 Avertissement</span>
+                        </label>
+                    </div>
+                    <div class="diagnostic-toolbar-search">
+                        <input type="text" id="diagnosticSearch" class="diagnostic-search-input" placeholder="Rechercher (message, code, catégorie…)">
+                    </div>
+                    <div class="diagnostic-toolbar-actions">
+                        <button id="btnReparerTout" class="btn btn-success diagnostic-reparer-btn" style="display: none;">
+                            🔧 Tout Réparer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Détail des vérifications (sections repliables par catégorie) -->
+                <div class="card diagnostic-anomalies-card" id="diagnosticAnomalies" style="display: none;">
+                    <div class="diagnostic-anomalies-header">
+                        <span class="diagnostic-anomalies-header-icon">📋</span>
+                        <h3>Détail des vérifications</h3>
+                        <p class="diagnostic-anomalies-intro-inline">
+                            <span class="diagnostic-legend">✅ Correct · 🔴 Critique · 🟡 Avertissement</span>
+                        </p>
+                    </div>
+                    <div class="card-body">
+                        <div id="listeAnomalies" class="diagnostic-liste-anomalies"></div>
+                    </div>
+                </div>
+
+                <!-- Succès (aucune anomalie) -->
+                <div class="card diagnostic-succes-card" id="diagnosticSucces" style="display: none;">
+                    <div class="card-body">
+                        <div class="diagnostic-succes-content">
+                            <div class="diagnostic-succes-icon">✅</div>
+                            <div class="diagnostic-succes-text">
+                                <h4>Aucune anomalie détectée !</h4>
+                                <p>Toutes vos données sont correctement liées aux EXERCICES. Votre système est sain et cohérent.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aide (repliable) -->
+                <div class="card diagnostic-aide-card">
+                    <div class="diagnostic-aide-header diagnostic-aide-toggle" id="diagnosticAideToggle" role="button" tabindex="0" aria-expanded="true">
+                        <span class="diagnostic-aide-header-icon">💡</span>
+                        <h3>À propos du Diagnostic</h3>
+                        <span class="diagnostic-aide-chevron" aria-hidden="true">▼</span>
+                    </div>
+                    <div class="card-body diagnostic-aide-body" id="diagnosticAideBody">
+                        <div class="diagnostic-aide-section">
+                            <h4 class="diagnostic-aide-title">Que vérifie le diagnostic ?</h4>
+                            <ul class="diagnostic-aide-list">
+                                <li><strong>Structure des exercices</strong> : Présence d'au moins un exercice dans votre espace personnel</li>
+                                <li><strong>Codes exercices</strong> : Cohérence avec les dates de clôture</li>
+                                <li><strong>Données juridiques</strong> : Présence des données liées à chaque exercice</li>
+                                <li><strong>Utilisateurs Ma Société</strong> : Comptage et cohérence (email, utilisateurs en attente)</li>
+                                <li><strong>Données sociales et fiscales</strong> : Vérification de la liaison</li>
+                                <li><strong>Exercice actif</strong> : Présence et validité de l'exercice actif</li>
+                                <li><strong>Données orphelines</strong> : Détection des données non rattachées dans votre espace</li>
+                                <li><strong>Test automatique des données</strong> : Stockage (localStorage), sauvegarde, complétude juridique/social/fiscal</li>
+                            </ul>
+                        </div>
+                        <div class="diagnostic-aide-section">
+                            <h4 class="diagnostic-aide-title">Types d'anomalies</h4>
+                            <div class="diagnostic-types-grid">
+                                <div class="diagnostic-type-item diagnostic-type-critique">
+                                    <span class="diagnostic-type-icon">🔴</span>
+                                    <div>
+                                        <strong>Critique</strong>
+                                        <p>Anomalie grave nécessitant une attention immédiate.</p>
+                                    </div>
+                                </div>
+                                <div class="diagnostic-type-item diagnostic-type-avertissement">
+                                    <span class="diagnostic-type-icon">🟡</span>
+                                    <div>
+                                        <strong>Avertissement</strong>
+                                        <p>Anomalie mineure pouvant être corrigée automatiquement ou manuellement.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="diagnostic-aide-section diagnostic-aide-reparation">
+                            <h4 class="diagnostic-aide-title">Réparation</h4>
+                            <p>Réparation globale via « Tout Réparer » ou ciblée via le bouton « Réparer » sur chaque anomalie réparable.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VUE: GESTION DES DONNÉES D'EXERCICES (Diagnostic & qualité) -->
+            <div id="gestionDonneesExercicesView" class="view-container hidden view-gestion-donnees-exercices">
+                <div class="diagnostic-hero" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);">
+                    <div class="diagnostic-hero-bg"></div>
+                    <div class="diagnostic-hero-content">
+                        <div class="diagnostic-hero-icon">📋</div>
+                        <div class="diagnostic-hero-text">
+                            <h2 class="diagnostic-hero-title">Gestion des données d'exercices</h2>
+                            <p class="diagnostic-hero-desc">Copiez, dupliquez ou supprimez les données (Juridique, Social, Fiscal) d'un exercice vers un autre, y compris depuis une autre société.</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="gestionDonneesExercicesContent" class="view-gestion-donnees-exercices-body">
+                    <!-- Contenu injecté par initGestionDonneesExercicesView() -->
+                </div>
+            </div>
+
+            <!-- VUE: JURIDIQUE (vue standalone indépendante) -->
+            <div id="juridiqueView" class="view-container hidden view-juridique">
+                <!-- Hero, toolbar et section injectés par initJuridiqueView + ViewLayout -->
+            </div>
+
+            <!-- VUE: ASSOCIÉS (Phase 3 : hero + toolbar injectés par ViewLayout) -->
+            <div id="associesView" class="view-container hidden view-associes">
+                <!-- Hero, toolbar et contenu injectés par initAssociesView + ViewLayout -->
+            </div>
+
+            <!-- VUE: VÉHICULES (Phase 3 : hero + toolbar injectés par ViewLayout) -->
+            <div id="vehiculesView" class="view-container hidden view-vehicules">
+                <!-- Hero, toolbar et contenu injectés par initVehiculesView + ViewLayout -->
+            </div>
+
+            <!-- VUE: FRAIS KILOMÉTRIQUES (harmonisée) -->
+            <div id="fraisKilometriquesView" class="view-container hidden">
+                <div class="card view-card-harmonized">
+                    <div class="card-header">
+                        <h3 style="margin: 0; font-size: 1.25rem;">🛣️ Frais kilométriques</h3>
+                    </div>
+                    <div class="card-body">
+                        <p style="font-size: 14px; color: var(--text-secondary); margin: 0 0 16px;">Trajets et indemnités kilométriques (barème fiscal). Saisie par jour dans le calendrier ou ici ; les trajets enregistrés apparaissent sur le Calendrier Fiscal.</p>
+                        <div id="fraisKilometriquesContainer">
+                            <!-- Rempli par FraisKilometriquesManager -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VUE: conteneur partagé Établissements / Participations / Filiales (une seule section visible selon la route) -->
+            <div id="dossierTiersView" class="view-container hidden view-dossier-tiers">
+                <div class="dossier-tiers-hero" style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 50%, #8b5cf6 100%); color: white; padding: 28px 32px; border-radius: 16px; margin-bottom: 24px; position: relative; overflow: hidden;">
+                    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.06); pointer-events: none;"></div>
+                    <div style="position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <span style="font-size: 48px;">📋</span>
+                            <div>
+                                <h2 style="margin: 0; font-size: 1.75rem; font-weight: 700;">Établissements &amp; participations</h2>
+                                <p style="margin: 8px 0 0; font-size: 14px; opacity: 0.95;">Chargement du module…</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" id="btnExportEtablissements" class="btn btn-outline btn-sm" style="border-color: rgba(255,255,255,0.7); color: white;">📥 Exporter établissements</button>
+                            <button type="button" id="btnExportParticipations" class="btn btn-outline btn-sm" style="border-color: rgba(255,255,255,0.7); color: white;">📥 Exporter participations</button>
+                            <a href="#" class="btn btn-outline btn-sm" data-view="parametres" style="border-color: rgba(255,255,255,0.7); color: white;">⚙️ Paramètres</a>
+                            <a href="#" class="btn btn-outline btn-sm" data-view="maSocieteModules" style="border-color: rgba(255,255,255,0.7); color: white;">🧩 Modules</a>
+                            <a href="#" class="btn btn-outline btn-sm" data-view="associes" style="border-color: rgba(255,255,255,0.7); color: white;">👥 Associés</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Sous-menu retiré : ouvrir Établissements, Participations ou Filiales depuis Modules -->
+                <div id="dossierTiersSubmenu" style="display: none;" aria-hidden="true"></div>
+                <!-- Section Établissements -->
+                <div id="section-etablissements" class="dossier-tiers-section" style="margin-bottom: 32px;">
+                    <div class="etablissements-score-block" id="etablissementsScoreBlock">
+                        <div class="etablissements-score-ring-wrap">
+                            <svg class="etablissements-score-ring" viewBox="0 0 120 120" aria-hidden="true">
+                                <circle class="etablissements-score-ring-bg" cx="60" cy="60" r="54" fill="none" stroke-width="10"/>
+                                <circle id="etablissementsScoreCircle" class="etablissements-score-ring-fill" cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-dasharray="339.292" stroke-dashoffset="339.292"/>
+                            </svg>
+                            <div class="etablissements-score-value-wrap">
+                                <span id="etablissementsScoreValue" class="etablissements-score-value">—</span>
+                                <span class="etablissements-score-label">Établissements</span>
+                            </div>
+                        </div>
+                        <p class="etablissements-score-message" id="etablissementsScoreMessage">Actualisez pour afficher le nombre.</p>
+                    </div>
+                    <div class="etablissements-toolbar">
+                        <div class="etablissements-toolbar-links">
+                            <a href="#" class="etablissements-toolbar-link" data-view="liensEtablissements" title="Liens des sociétés">🔗 Liens sociétés</a>
+                            <a href="#" class="etablissements-toolbar-link" data-view="parametres">⚙️ Paramètres</a>
+                            <a href="#" class="etablissements-toolbar-link" data-view="associes">👥 Associés</a>
+                            <a href="#section-participations" class="etablissements-toolbar-link dossier-tiers-anchor">🤝 Filiales & Participations</a>
+                        </div>
+                    </div>
+                    <div class="etablissements-section" id="etablissementsSectionMain">
+                        <div class="etablissements-section-header etablissements-section-toggle" role="button" tabindex="0">
+                            <span class="etablissements-section-icon">📋</span>
+                            <h3 class="etablissements-section-title">Liste des établissements</h3>
+                            <span class="etablissements-section-chevron">▼</span>
+                        </div>
+                        <div class="etablissements-section-body">
+                            <div id="etablissementsCardsView">
+                                <div id="etablissementsCardsContainer"></div>
+                            </div>
+                            <div id="etablissementsFormsView" style="display: none; margin-top: 24px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleEtablissementsView()">← Retour au tableau</button>
+                                        <h4 style="font-size: 16px; font-weight: 600; margin: 0;">📝 Formulaire établissement</h4>
+                                    </div>
+                                    <button type="button" class="btn btn-outline btn-sm" onclick="toggleEtablissementsView()">📋 Voir le tableau</button>
+                                </div>
+                                <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">Gérez les établissements de votre société (liés à l'exercice actif).</p>
+                                <div id="etablissementsViewContainer"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Section Filiales & Participations -->
+                <div id="section-participations" class="dossier-tiers-section">
+                    <div class="participations-score-block" id="participationsScoreBlock">
+                        <div class="participations-score-ring-wrap">
+                            <svg class="participations-score-ring" viewBox="0 0 120 120" aria-hidden="true">
+                                <circle class="participations-score-ring-bg" cx="60" cy="60" r="54" fill="none" stroke-width="10"/>
+                                <circle id="participationsScoreCircle" class="participations-score-ring-fill" cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-dasharray="339.292" stroke-dashoffset="339.292"/>
+                            </svg>
+                            <div class="participations-score-value-wrap">
+                                <span id="participationsScoreValue" class="participations-score-value">—</span>
+                                <span class="participations-score-label">Participations</span>
+                            </div>
+                        </div>
+                        <p class="participations-score-message" id="participationsScoreMessage">Actualisez pour afficher le nombre.</p>
+                    </div>
+                    <div class="participations-toolbar">
+                        <div class="participations-toolbar-links">
+                            <a href="#" class="participations-toolbar-link" data-view="parametres">⚙️ Paramètres</a>
+                            <a href="#" class="participations-toolbar-link" data-view="juridique">⚖️ Juridique</a>
+                            <a href="#" class="participations-toolbar-link" data-view="associes">👥 Associés</a>
+                            <a href="#section-etablissements" class="participations-toolbar-link dossier-tiers-anchor">🏢 Établissements</a>
+                        </div>
+                    </div>
+                    <div class="participations-section" id="participationsSectionMain">
+                        <div class="participations-section-header participations-section-toggle" role="button" tabindex="0">
+                            <span class="participations-section-icon">📋</span>
+                            <h3 class="participations-section-title">Liste des participations</h3>
+                            <span class="participations-section-chevron">▼</span>
+                        </div>
+                        <div class="participations-section-body">
+                            <div id="participationsCardsView">
+                                <div id="participationsCardsContainer"></div>
+                            </div>
+                            <div id="participationsFormsView" style="display: none; margin-top: 24px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleParticipationsView()">← Retour au tableau</button>
+                                        <h4 style="font-size: 16px; font-weight: 600; margin: 0;">📝 Formulaire participation</h4>
+                                    </div>
+                                    <button type="button" class="btn btn-outline btn-sm" onclick="toggleParticipationsView()">📋 Voir le tableau</button>
+                                </div>
+                                <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">Gérez les filiales et participations de votre société (liés à l'exercice actif).</p>
+                                <div id="participationsViewContainer"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VUE: LIENS ÉTABLISSEMENTS ↔ SOCIÉTÉS (SIRET) — gestion centralisée -->
+            <div id="liensEtablissementsView" class="view-container hidden view-liens-etablissements">
+                <div id="liensEtablissementsMain" class="liens-etab-root"></div>
+            </div>
+
+            <!-- VUE: LIER UN ÉTABLISSEMENT À UNE SOCIÉTÉ EXISTANTE (SIRET) — pleine page -->
+            <div id="lierEtablissementSocieteView" class="view-container hidden view-lier-etablissement-societe">
+                <div id="lierEtablissementSocieteMain" class="lier-etab-societe-root"></div>
+            </div>
+
+            <!-- VUE: PARAMETRES -->
+            <!-- VUE: TABLEAU DE BORD – Structure hyper puissante (rempli par dashboard-analytics.js) -->
+            <div id="dashboardAnalyticsView" class="view-container hidden view-dashboard-analytics">
+                <!-- Contenu injecté par dashboard-analytics.js (hero, score, toolbar, sections repliables) -->
+            </div>
+
+            <!-- VUE: DOCUMENTS -->
+            <div id="documentsView" class="view-container hidden">
+                <!-- Rempli dynamiquement par document-manager.js -->
+            </div>
+
+            <!-- VUE: IMPORT EXPORT (regroupe Exporter, Import Excel, Imports en attente) -->
+            <div id="importExportView" class="view-container hidden view-import-export">
+                <div class="import-export-hero" style="background: linear-gradient(135deg, #0d9488 0%, #0891b2 50%, #6366f1 100%); color: white; padding: 28px 32px; border-radius: 16px; margin-bottom: 24px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <span style="font-size: 48px;">📥</span>
+                            <div>
+                                <h2 style="margin: 0; font-size: 1.75rem; font-weight: 700;">Dossier Import / Export</h2>
+                                <p style="margin: 8px 0 0; font-size: 14px; opacity: 0.95;">Exporter vos données, importer depuis Excel, gérer les imports en attente.</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            <button type="button"
+                                    id="btnSeedTestData"
+                                    class="btn btn-outline btn-sm"
+                                    style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.32); color: white; font-weight: 700; padding: 10px 14px; border-radius: 12px; cursor: pointer;"
+                                    title="Générer un jeu de données réaliste pour tester toutes les fonctions (dans cette session)">
+                                🧪 Données de test (Seed)
+                            </button>
+                            <button type="button"
+                                    id="btnClearTestData"
+                                    class="btn btn-outline btn-sm"
+                                    style="background: rgba(239,68,68,0.2); border: 1px solid rgba(255,255,255,0.4); color: white; font-weight: 600; padding: 10px 14px; border-radius: 12px; cursor: pointer;"
+                                    title="Supprimer uniquement les données générées par le seed (taggées test)">
+                                🗑️ Supprimer données de test
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Sous-menu : navigation par onglets (onclick inline pour fiabilité) -->
+                <div class="import-export-submenu" id="importExportSubmenu" style="display: flex; gap: 8px; margin-bottom: 20px; padding: 8px; background: var(--bg-light, #f8fafc); border-radius: 12px; border: 1px solid var(--border-color, #e2e8f0); flex-wrap: wrap;">
+                    <button type="button" class="import-export-tab active" data-import-export-tab="export" id="importExportTabExport" onclick="if(window.switchImportExportTab){window.switchImportExportTab('export');}" style="padding: 10px 20px; border-radius: 10px; border: 1px solid transparent; background: linear-gradient(135deg, #0d9488 0%, #6366f1 100%); color: white; font-weight: 600; font-size: 14px; cursor: pointer;">📥 Exporter</button>
+                    <button type="button" class="import-export-tab" data-import-export-tab="importExcel" id="importExportTabImportExcel" onclick="if(window.switchImportExportTab){window.switchImportExportTab('importExcel');}" style="padding: 10px 20px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg, #fff); color: var(--text-primary); font-weight: 500; font-size: 14px; cursor: pointer;">📥 Import Excel</button>
+                    <button type="button" class="import-export-tab" data-import-export-tab="importsEnAttente" id="importExportTabImportsAttente" onclick="if(window.switchImportExportTab){window.switchImportExportTab('importsEnAttente');}" style="padding: 10px 20px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--card-bg, #fff); color: var(--text-primary); font-weight: 500; font-size: 14px; cursor: pointer;">⏳ Imports en attente</button>
+                </div>
+                <!-- Section Exporter -->
+                <div id="section-import-export-export" class="import-export-section">
+                    <div id="exportView"><!-- Rempli dynamiquement par export-manager.js --></div>
+                </div>
+                <!-- Section Import Excel -->
+                <div id="section-import-export-import-excel" class="import-export-section" style="display: none;">
+                    <div id="importExcelView"><!-- Rempli dynamiquement par excel-import-manager.js --></div>
+                </div>
+                <!-- Section Imports en attente -->
+                <div id="section-import-export-imports-attente" class="import-export-section" style="display: none;">
+                    <div id="importsEnAttenteView">
+                        <div class="card view-card-harmonized" style="border: none; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);">
+                            <div class="card-header" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(217, 119, 6, 0.12) 100%); padding: 24px; border-bottom: 2px solid rgba(245, 158, 11, 0.2);">
+                                <h3 style="margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 12px;">
+                                    <span style="font-size: 32px;">⏳</span>
+                                    <span>Gestion des imports en attente</span>
+                                </h3>
+                                <p style="margin: 12px 0 0; font-size: 14px; color: var(--text-secondary);">Confirmez ou supprimez les données importées via Excel avant leur intégration définitive.</p>
+                            </div>
+                            <div class="card-body" style="padding: 28px;">
+                                <div class="imports-en-attente-section" style="margin-bottom: 32px;">
+                                    <h4 style="margin: 0 0 16px; font-size: 18px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 10px;"><span>🏢</span> Sociétés en attente</h4>
+                                    <div id="societesListEnAttente" style="margin-bottom: 0;"></div>
+                                </div>
+                                <div class="imports-en-attente-section" style="margin-bottom: 32px;">
+                                    <h4 style="margin: 0 0 16px; font-size: 18px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 10px;"><span>👥</span> Associés en attente</h4>
+                                    <div id="associesListEnAttente" style="margin-bottom: 0;"></div>
+                                </div>
+                                <div class="imports-en-attente-section" style="margin-bottom: 32px;">
+                                    <h4 style="margin: 0 0 16px; font-size: 18px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 10px;"><span>🏢</span> Établissements en attente</h4>
+                                    <div id="etablissementsListEnAttente" style="margin-bottom: 0;"></div>
+                                </div>
+                                <div class="imports-en-attente-section" style="margin-bottom: 32px;">
+                                    <h4 style="margin: 0 0 16px; font-size: 18px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 10px;"><span>🤝</span> Filiales & Participations en attente</h4>
+                                    <div id="participationsListEnAttente" style="margin-bottom: 0;"></div>
+                                </div>
+                                <div class="imports-en-attente-section">
+                                    <h4 style="margin: 0 0 16px; font-size: 18px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 10px;"><span>👤</span> Utilisateurs en attente <span id="umsEnAttenteCount" class="badge badge-info" style="margin-left: 8px;">0</span></h4>
+                                    <div id="umsListEnAttenteVue"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VUE: CALENDRIER -->
+            <div id="calendrierView" class="view-container hidden">
+                <!-- Rempli dynamiquement par calendar-manager.js -->
+            </div>
+
+            <!-- VUE: TÂCHES & ÉCHÉANCES (à venir / en retard) -->
+            <div id="calendrierTachesView" class="view-container hidden">
+                <!-- Rempli dynamiquement par calendar-manager.js -->
+            </div>
+
+            <!-- VUE: TAXES ET IMPÔTS -->
+            <div id="taxesImpotsView" class="view-container hidden">
+                <!-- Rempli dynamiquement par dashboard.js initTaxesImpotsView -->
+            </div>
+
+            <!-- VUE: DONNÉES INCOMPLÈTES -->
+            <div id="donneesIncompletesView" class="view-container hidden">
+                <!-- Rempli dynamiquement par dashboard.js initDonneesIncompletesView -->
+            </div>
+
+            <!-- VUE: HISTORIQUE -->
+            <div id="historiqueView" class="view-container hidden">
+                <!-- Rempli dynamiquement par history-manager.js -->
+            </div>
+
+            <!-- VUE: CALCULATRICE FISCALE -->
+            <div id="calculatriceView" class="view-container hidden">
+                <!-- Rempli dynamiquement par fiscal-calculator.js -->
+            </div>
+
+            <!-- VUE: NOTIFICATIONS -->
+            <div id="notificationsView" class="view-container hidden">
+                <!-- Rempli dynamiquement par notification-manager.js -->
+            </div>
+
+            <!-- VUE: HISTORIQUE CONNEXIONS/DÉCONNEXIONS -->
+            <div id="connexionsHistoriqueView" class="view-container hidden">
+                <!-- Rempli dynamiquement par initConnexionsHistoriqueView -->
+            </div>
+
+            <!-- VUE: COMPARAISON D'EXERCICES -->
+            <div id="comparaisonView" class="view-container hidden">
+                <!-- Rempli dynamiquement par exercise-comparison.js -->
+            </div>
+
+            <!-- VUE: SAUVEGARDE -->
+            <div id="sauvegardeView" class="view-container hidden">
+                <!-- Rempli dynamiquement par backup-manager.js -->
+            </div>
+
+            <!-- VUE: GÉNÉRATION DOCUMENTS -->
+            <div id="documentsGenView" class="view-container hidden">
+                <!-- Rempli dynamiquement par document-generator.js -->
+            </div>
+
+            <!-- VUE: WORKFLOW -->
+            <div id="workflowView" class="view-container hidden">
+                <!-- Rempli dynamiquement par workflow-manager.js -->
+            </div>
+
+            <!-- VUE: GESTION COMMERCIALE -->
+            <div id="gestionCommercialeView" class="view-container hidden">
+                <!-- Rempli dynamiquement par gestion-commerciale.js -->
+            </div>
+
+            <!-- VUE: PARAMÈTRES (Phase 3 : hero + toolbar + content injectés par ViewLayout) -->
+            <div id="parametresView" class="view-container hidden view-parametres">
+                <!-- Hero, toolbar, score block, section et footer injectés par initParametresView + ViewLayout -->
+            </div>
+
+            <!-- VUE: DÉLAIS ET JOURS (accessible depuis Paramètres) -->
+            <div id="delaisParametresView" class="view-container hidden">
+                <!-- Contenu généré par initDelaisParametresView() -->
+            </div>
+
+            <!-- VUE: SOCIAL (Phase 3 : hero + toolbar injectés par ViewLayout) -->
+            <div id="socialView" class="view-container hidden view-social">
+                <!-- Hero, toolbar et contenu (score block + section) injectés par initSocialView + ViewLayout -->
+            </div>
+
+            <!-- VUE: FISCAL (Phase 3 : hero + toolbar injectés par ViewLayout) -->
+            <div id="fiscalView" class="view-container hidden view-fiscal">
+                <!-- Hero, toolbar et contenu (score block + section) injectés par initFiscalView + ViewLayout -->
+            </div>
+
+            <!-- VUE: GESTION DES CHAMPS (unifiée) – 2 onglets : champs/titres vues | config champs de saisie -->
+            <div id="gestionChampsView" class="view-container hidden view-gestion-champs">
+                <div class="gestion-champs-hero" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); padding: 24px; border-radius: 16px; margin-bottom: 24px; color: white;">
+                    <h2 style="margin: 0 0 8px; font-size: 22px;">📋 Gestion des champs</h2>
+                    <p style="margin: 0; opacity: 0.9; font-size: 14px;">Champs et titres des vues (Juridique, Social, Fiscal) et configuration des champs de saisie (obligatoire / recommandé). Réservé au Super-Administrateur.</p>
+                </div>
+                <div class="gestion-champs-tabs" role="tablist" aria-label="Onglets Gestion des champs">
+                    <button type="button" class="gestion-champs-tab active" role="tab" aria-selected="true" aria-controls="gestionChampsPanelVues" id="gestionChampsTabVues" data-tab="vues">📝 Champs et titres des vues</button>
+                    <button type="button" class="gestion-champs-tab" role="tab" aria-selected="false" aria-controls="gestionChampsPanelSaisie" id="gestionChampsTabSaisie" data-tab="saisie">⚙️ Configuration des champs de saisie</button>
+                </div>
+                <div class="gestion-champs-panels">
+                    <div class="gestion-champs-panel active" id="gestionChampsPanelVues" role="tabpanel" aria-labelledby="gestionChampsTabVues">
+                        <div class="card">
+                            <div class="card-body">
+                                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">Modifier les champs et titres des vues Juridique, Social et Fiscal (sans toucher au code). Les changements sont enregistrés localement.</p>
+                                <label style="display: block; font-weight: 600; margin-bottom: 6px;">Vue</label>
+                                <select id="viewFieldsManagerViewSelect" class="form-select" style="margin-bottom: 12px; max-width: 280px;">
+                                    <option value="juridique">Juridique</option>
+                                    <option value="social">Social</option>
+                                    <option value="fiscal">Fiscal</option>
+                                </select>
+                                <label style="display: block; font-weight: 600; margin-bottom: 6px;">Titre d'affichage</label>
+                                <input type="text" id="viewFieldsManagerTitleInput" class="form-input" placeholder="Ex: Juridique" style="margin-bottom: 16px; max-width: 320px;" title="Titre affiché pour cette vue dans l'interface">
+                                <div style="overflow-x: auto;">
+                                    <table class="table" style="width: 100%; font-size: 13px;">
+                                        <thead><tr><th>Clé modèle</th><th>ID input</th><th>Type</th><th>Défaut</th><th></th></tr></thead>
+                                        <tbody id="viewFieldsManagerTbody"></tbody>
+                                    </table>
+                                </div>
+                                <div style="display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap;">
+                                    <button type="button" class="btn btn-outline btn-sm vfm-add">+ Ajouter un champ</button>
+                                    <button type="button" class="btn btn-outline vfm-reset">Réinitialiser aux valeurs par défaut</button>
+                                    <a href="#" class="btn btn-ghost vfm-back" data-view="maSocieteModules">← Retour</a>
+                                </div>
+                                <div class="card" style="margin-top: 24px;">
+                                    <div class="card-header"><h4 style="margin: 0; font-size: 16px;">🎯 Titres des modules</h4></div>
+                                    <div class="card-body">
+                                        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 16px;">Titres affichés dans le menu et les cartes (Ma société). Valeurs par défaut ; personnalisation utilisateur dans « Personnaliser les Titres ».</p>
+                                        <div id="vfmModuleTitlesContainer" class="form-row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 20px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="gestion-champs-panel" id="gestionChampsPanelSaisie" role="tabpanel" aria-labelledby="gestionChampsTabSaisie" hidden>
+                        <div class="card">
+                            <div class="card-body">
+                                <div id="fieldsConfigurationContainer">
+                                    <!-- Rempli par initFieldsConfigurationView() -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- VUE: À PROPOS (contenu injecté par initAboutView + ViewLayout) -->
+            <div id="aboutView" class="view-container hidden">
+                <!-- Hero + toolbar + content + footer injectés par ViewLayout.injectViewLayout -->
+            </div>
+            
+            <!-- VUE: PERSONNALISER LES TITRES -->
+            <div id="customTitlesView" class="view-container hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🎨 Personnaliser les Titres</h3>
+                        <span class="btn btn-outline" style="cursor: default;">Auto-save activé</span>
+                    </div>
+                    <div class="card-body">
+                        <p style="color: var(--text-secondary); margin-bottom: 20px; font-size: 14px;">
+                            Personnalisez les titres de chaque section selon vos préférences. Ces modifications ne seront visibles que dans votre espace personnel.
+                        </p>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="titleProfile">Mon Profil</label>
+                                <input type="text" id="titleProfile" class="form-input" placeholder="Mon Profil">
+                            </div>
+                            <div class="form-group">
+                                <label for="titleExercices">EXERCICES</label>
+                                <input type="text" id="titleExercices" class="form-input" placeholder="EXERCICES">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="titleDiagnostic">Diagnostic</label>
+                                <input type="text" id="titleDiagnostic" class="form-input" placeholder="🔍 Diagnostic d'Intégrité">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="titleParametres">Paramètres</label>
+                                <input type="text" id="titleParametres" class="form-input" placeholder="⚙️ Paramètres">
+                            </div>
+                            <div class="form-group">
+                                <label for="titleJuridique">Juridique</label>
+                                <input type="text" id="titleJuridique" class="form-input" placeholder="⚖️ Informations Juridiques">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="titleAssocies">Associés</label>
+                                <input type="text" id="titleAssocies" class="form-input" placeholder="👥 Associés">
+                            </div>
+                            <div class="form-group">
+                                <label for="titleSocial">Social</label>
+                                <input type="text" id="titleSocial" class="form-input" placeholder="👷 Informations Sociales">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="titleFiscal">Fiscal</label>
+                                <input type="text" id="titleFiscal" class="form-input" placeholder="💰 Informations Fiscales">
+                            </div>
+                            <div class="form-group" id="titleAdministrationGroup" style="display: none;">
+                                <label for="titleAdministration">Administration</label>
+                                <input type="text" id="titleAdministration" class="form-input" placeholder="👑 Administration">
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 12px; margin-top: 16px;">
+                            <button class="btn btn-secondary" onclick="resetCustomTitles()">
+                                🔄 Réinitialiser
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VUE: ADMINISTRATION – Structure hyper puissante -->
+            <div id="administrationView" class="view-container hidden view-administration">
+                <div class="administration-hero">
+                    <div class="administration-hero-bg"></div>
+                    <div class="administration-hero-content">
+                        <div class="administration-hero-icon">👑</div>
+                        <div class="administration-hero-text">
+                            <p class="administration-hero-eyebrow" id="administrationHeroEyebrow">Gestion Administrative</p>
+                            <p class="administration-hero-welcome-line">Bienvenue</p>
+                            <p class="administration-hero-role-line" id="administrationHeroRole">Super Administrateur</p>
+                            <h2 class="administration-hero-title">Gestion Administrative</h2>
+                            <p class="administration-hero-desc" id="administrationHeroSocieteLine">Choisissez une société pour accéder au tableau de bord</p>
+                        </div>
+                        <div class="administration-hero-actions">
+                            <button type="button" id="btnAdministrationChoisirSociete" class="btn administration-hero-btn">🏢 Choisir une société</button>
+                            <a href="#" class="btn administration-hero-btn-outline" data-view="maSocieteModules">← Modules</a>
+                            <button type="button" id="btnExportAdministration" class="btn administration-hero-btn-outline">📥 Exporter</button>
+                            <a href="#" class="btn administration-hero-btn-outline" data-view="profile">👤 Mon Profil</a>
+                            <a href="#" class="btn administration-hero-btn-outline" data-view="utilisateursMaSociete">👥 Utilisateurs Ma Société</a>
+                            <button type="button" id="btnComptesEtablissement" class="btn administration-hero-btn-outline" title="Créer un compte établissement (espace personnel)">🏢 Comptes établissement</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="administration-toolbar">
+                    <div class="administration-toolbar-links">
+                        <a href="#" class="administration-toolbar-link" data-view="maSocieteModules">← Modules</a>
+                        <a href="#" class="administration-toolbar-link" data-view="profile">👤 Mon Profil</a>
+                        <a href="#" class="administration-toolbar-link" data-view="utilisateursMaSociete">👥 Utilisateurs Ma Société</a>
+                        <button type="button" class="administration-toolbar-link" id="btnComptesEtablissementToolbar" style="background:none;border:none;cursor:pointer;font:inherit;color:inherit;">🏢 Comptes établissement</button>
+                        <a href="#" class="administration-toolbar-link" data-view="parametres">⚙️ Paramètres</a>
+                        <a href="#" class="administration-toolbar-link" data-view="diagnostic">🔍 Diagnostic</a>
+                    </div>
+                </div>
+                <div class="administration-section" id="administrationSectionMain">
+                    <div class="administration-section-header administration-section-toggle" role="button" tabindex="0">
+                        <span class="administration-section-icon">📋</span>
+                        <h3 class="administration-section-title">Panneau d'administration</h3>
+                        <span class="administration-section-chevron">▼</span>
+                    </div>
+                    <div class="administration-section-body">
+                        <div id="administrationContentContainer">
+                            <!-- Contenu injecté par admin-manager.js (Super-Admin ou Admin) -->
+                            <div style="text-align: center; padding: 24px; color: var(--text-secondary);">Chargement...</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Historique / Audit : accès via module séparé -->
+                <div class="administration-section" id="administrationSectionAudit">
+                    <div class="administration-section-header administration-section-toggle" role="button" tabindex="0">
+                        <span class="administration-section-icon">📜</span>
+                        <h3 class="administration-section-title">Historique des modifications</h3>
+                        <span class="administration-section-chevron">▼</span>
+                    </div>
+                    <div class="administration-section-body">
+                        <div style="display:flex;align-items:center;gap:18px;padding:8px 0;">
+                            <div style="flex:1;min-width:0;">
+                                <div style="font-size:13px;color:var(--text-secondary);">Modifications importantes (société, associés, exercice, comptes) — qui, quand, quoi.</div>
+                            </div>
+                            <a href="#" id="btnOuvrirHistoriqueModifications" class="btn btn-primary btn-sm" style="flex-shrink:0;white-space:nowrap;">Ouvrir →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- VUE: HISTORIQUE DES MODIFICATIONS (module réservé admin/super-admin) -->
+            <div id="historiqueModificationsView" class="view-container hidden">
+                <!-- Contenu injecté dynamiquement par loadHistoriqueModificationsView() -->
+            </div>
+
+            <!-- VUE: GESTION DE TOUS LES COMPTES (module réservé admin/super-admin) -->
+            <div id="gestionComptesView" class="view-container hidden">
+                <!-- Contenu injecté dynamiquement par loadGestionComptesView() -->
+            </div>
+
+        </main>
+        <div class="view-scroll-buttons-bar" id="viewScrollButtonsBar">
+            <button type="button" id="btnScrollHaut" class="btn btn-outline btn-sm view-scroll-btn" title="Aller en haut">↑ Haut</button>
+            <button type="button" id="btnScrollBas" class="btn btn-outline btn-sm view-scroll-btn" title="Aller en bas">↓ Bas</button>
+        </div>
+    </div>
+
+    <!-- Modale taux de statut (header) -->
+    <div id="hubCompletionModal" class="statut-modal-overlay hidden" aria-hidden="true">
+        <div class="statut-modal-window" role="dialog" aria-modal="true" aria-label="Détail du taux de complétion" onclick="event.stopPropagation();">
+            <button type="button" class="statut-modal-close" aria-label="Fermer">×</button>
+            <div id="hubCompletionModalContent"></div>
+        </div>
+    </div>
+
+    <!-- Déconnexion : overlay persistant sur tout le dashboard (HUB société + contenu) -->
+    <div id="hubSessionLogoutOverlay" class="hub-session-overlay hidden" aria-hidden="true">
+        <div class="hub-session-overlay__panel" role="dialog" aria-modal="true" aria-labelledby="legacyHubLogoutTitle">
+            <div class="hub-session-overlay__icon" aria-hidden="true">🚪</div>
+            <h2 id="legacyHubLogoutTitle" class="hub-session-overlay__title">Déconnexion</h2>
+            <p class="hub-session-overlay__text">
+                Vous allez fermer votre session et quitter l&apos;espace société. Les données non enregistrées peuvent être perdues.
+                Confirmez-vous la déconnexion ?
+            </p>
+            <div class="hub-session-overlay__actions">
+                <button type="button" class="btn btn-outline btn-lg hub-session-overlay__btn-cancel" id="hubSessionLogoutCancel">Annuler</button>
+                <button type="button" class="btn btn-lg hub-session-overlay__btn-confirm" id="hubSessionLogoutConfirm">Confirmer la déconnexion</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Scripts critiques - chargés avec defer (ordre conservé) -->
+    <script src="js/utils/view-helpers.js" defer></script>
+    <script src="js/utils/modal-dialogs.js" defer></script>
+    <script src="js/core/logger.js" defer></script>
+    <script src="js/core/storage-keys.js" defer></script>
+    <script src="js/core/finaxis-api-circuit.js" defer></script>
+    <script src="js/core/storage-manager.js" defer></script>
+    <script src="js/utils/migration-manager.js" defer></script>
+    <script src="js/core/dataManager.js" defer></script>
+    <script src="js/utils/page-stability.js" defer></script>
+    <script src="js/utils/loading-manager.js" defer></script>
+    <script src="js/utils/reset-all.js" defer></script>
+    <script src="js/utils/delais-parametres.js" defer></script>
+    <script src="js/fiscal/taxes-impots-manager.js" defer></script>
+    <script src="js/notifications/notification-service.js" defer></script>
+    <script src="js/dashboard/view-router.js" defer></script>
+    <script src="js/utils/input-manager.js" defer></script>
+    <script src="js/dashboard/imports-en-attente-manager.js" defer></script>
+    <script src="js/dashboard/view-layout.js" defer></script>
+    <script src="js/utils/test-data-seeder.js" defer></script>
+    <script src="js/dashboard/fields-manager.js" defer></script>
+    <script src="js/core/EspaceSessionBus.js" defer></script>
+    <script src="js/dashboard/dashboard.js" defer></script>
+    
+    <!-- Scripts essentiels - chargés avec defer -->
+    <script src="js/validation/visual-validation.js" defer></script>
+    <script src="js/exercices/exercice-manager.js" defer></script>
+    <script src="js/dashboard/tabs-manager.js" defer></script>
+    <script src="js/dashboard/save-manager.js" defer></script>
+    <script src="js/dashboard/view-fields-manager.js" defer></script>
+    <script src="js/validation/validation-manager.js" defer></script>
+    <script src="js/notifications/alerte-manager.js" defer></script>
+    
+    <!-- Conteneur toasts (NotificationService) -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <!-- Scripts fonctionnels - chargés avec defer -->
+    <script src="js/managers/calculs-automatiques.js" defer></script>
+    <script src="js/exercices/exercice-actions-manager.js" defer></script>
+    <script src="js/exercices/exercice-actions-view.js" defer></script>
+    <script src="js/exercices/exercice-completion-incomplete-view.js" defer></script>
+    <script src="js/notifications/notification-manager.js" defer></script>
+    <script src="js/dashboard/dashboard-analytics.js" defer></script>
+    
+    <!-- Scripts secondaires - chargés avec defer -->
+    <script src="js/exercices/diagnostic-exercices.js" defer></script>
+    <script src="js/utils/migration-helper.js" defer></script>
+    <script src="js/managers/admin-manager.js" defer></script>
+    <script src="js/managers/gestion-comptes-manager.js" defer></script>
+    <script src="js/managers/historique-modifications-manager.js" defer></script>
+    <script src="js/managers/smart-fill-manager.js" defer></script>
+    <script src="js/managers/search-manager.js" defer></script>
+    <script src="js/services/calendar-manager.js" defer></script>
+    <script src="js/fiscal/fiscal-calculator.js" defer></script>
+    <script src="js/fiscal/trajets-remboursements.js" defer></script>
+    <script src="js/fiscal/frais-km-reminder-service.js" defer></script>
+    <script src="js/services/echeance-retard-notification-service.js" defer></script>
+    <script src="js/services/echeance-avenir-mensuel-service.js" defer></script>
+    <script src="js/fiscal/frais-kilometriques-manager.js" defer></script>
+    <script src="js/auth/auto-logout.js" defer></script>
+
+    <!-- Scripts externes (CDN) - chargés de manière asynchrone -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js" async></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" async></script>
+    
+    <!-- Scripts chargés à la demande (lazy loading) -->
+    <script>
+        // Diagnostic: capturer les erreurs de chargement des scripts (notamment src vide → recharge dashboard.html?view=... comme JS)
+        window.addEventListener('error', function(ev) {
+            try {
+                var t = ev && ev.target;
+                if (t && t.tagName === 'SCRIPT' && t.src) {
+                    console.warn('⚠️ Erreur chargement script:', t.src);
+                }
+            } catch (_) {}
+        }, true);
+
+        // Cache des scripts déjà chargés ou en cours (évite double chargement)
+        window._scriptLoadCache = window._scriptLoadCache || {};
+        var SCRIPT_TIMEOUT_MS = 20000;
+
+        // Charge un script avec timeout et cache
+        window.loadScriptOnDemand = function(src) {
+            // Sécurité : éviter de charger la page courante comme script si src est vide/undefined.
+            // (Sinon le navigateur tente d’exécuter du HTML comme JS → "Invalid or unexpected token" sur dashboard.html?view=...)
+            if (!src || typeof src !== 'string' || !src.trim()) {
+                return Promise.reject(new Error('loadScriptOnDemand: src invalide'));
+            }
+            src = src.trim();
+            var cache = window._scriptLoadCache;
+            if (cache[src] === true) return Promise.resolve();
+            if (cache[src] && typeof cache[src].then === 'function') return cache[src];
+
+            var promise = new Promise(function(resolve, reject) {
+                var done = false;
+                var t = setTimeout(function() {
+                    if (done) return;
+                    done = true;
+                    cache[src] = false;
+                    reject(new Error('Timeout chargement script: ' + src));
+                }, SCRIPT_TIMEOUT_MS);
+                var script = document.createElement('script');
+                script.src = src;
+                script.onload = function() {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(t);
+                    cache[src] = true;
+                    resolve();
+                };
+                script.onerror = function() {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(t);
+                    cache[src] = false;
+                    reject(new Error('Échec chargement: ' + src));
+                };
+                document.body.appendChild(script);
+            });
+            cache[src] = promise;
+            return promise;
+        };
+
+        // Chargeurs lazy : une seule promesse en vol (évite courses preload + hover + clic),
+        // drapeau *Loaded uniquement après succès (retry possible si échec).
+        window.loadExportScripts = function() {
+            if (window.exportManagerLoaded) return Promise.resolve();
+            if (window._loadExportScriptsPromise) return window._loadExportScriptsPromise;
+            window._loadExportScriptsPromise = Promise.all([
+                loadScriptOnDemand('js/documents/export-manager.js'),
+                loadScriptOnDemand('js/documents/excel-import-manager.js')
+            ]).then(function() {
+                window.exportManagerLoaded = true;
+                console.log('✅ Scripts d\'export chargés');
+            }).finally(function() {
+                window._loadExportScriptsPromise = null;
+            });
+            return window._loadExportScriptsPromise;
+        };
+        
+        window.loadDocumentScripts = function() {
+            if (window.documentManagerLoaded) return Promise.resolve();
+            if (window._loadDocumentScriptsPromise) return window._loadDocumentScriptsPromise;
+            window._loadDocumentScriptsPromise = Promise.all([
+                loadScriptOnDemand('js/documents/document-manager.js'),
+                loadScriptOnDemand('js/documents/document-generator.js')
+            ]).then(function() {
+                window.documentManagerLoaded = true;
+                console.log('✅ Scripts de documents chargés');
+            }).finally(function() {
+                window._loadDocumentScriptsPromise = null;
+            });
+            return window._loadDocumentScriptsPromise;
+        };
+        
+        window.loadHistoryScripts = function() {
+            if (window.historyManagerLoaded) return Promise.resolve();
+            if (window._loadHistoryScriptsPromise) return window._loadHistoryScriptsPromise;
+            window._loadHistoryScriptsPromise = loadScriptOnDemand('js/managers/history-manager.js').then(function() {
+                window.historyManagerLoaded = true;
+                console.log('✅ Script d\'historique chargé');
+            }).finally(function() {
+                window._loadHistoryScriptsPromise = null;
+            });
+            return window._loadHistoryScriptsPromise;
+        };
+        
+        window.loadComparisonScripts = function() {
+            if (window.comparisonLoaded) return Promise.resolve();
+            if (window._loadComparisonScriptsPromise) return window._loadComparisonScriptsPromise;
+            window._loadComparisonScriptsPromise = loadScriptOnDemand('js/exercices/exercise-comparison.js').then(function() {
+                window.comparisonLoaded = true;
+                console.log('✅ Script de comparaison chargé');
+            }).finally(function() {
+                window._loadComparisonScriptsPromise = null;
+            });
+            return window._loadComparisonScriptsPromise;
+        };
+        
+        window.loadBackupScripts = function() {
+            if (window.backupManagerLoaded) return Promise.resolve();
+            if (window._loadBackupScriptsPromise) return window._loadBackupScriptsPromise;
+            window._loadBackupScriptsPromise = loadScriptOnDemand('js/managers/backup-manager.js').then(function() {
+                window.backupManagerLoaded = true;
+                console.log('✅ Script de backup chargé');
+            }).finally(function() {
+                window._loadBackupScriptsPromise = null;
+            });
+            return window._loadBackupScriptsPromise;
+        };
+        
+        window.loadWorkflowScripts = function() {
+            if (window.workflowManagerLoaded) return Promise.resolve();
+            if (window._loadWorkflowScriptsPromise) return window._loadWorkflowScriptsPromise;
+            window._loadWorkflowScriptsPromise = loadScriptOnDemand('js/managers/workflow-manager.js').then(function() {
+                window.workflowManagerLoaded = true;
+                console.log('✅ Script de workflow chargé');
+            }).finally(function() {
+                window._loadWorkflowScriptsPromise = null;
+            });
+            return window._loadWorkflowScriptsPromise;
+        };
+        
+        window.loadGestionCommercialeScripts = function() {
+            if (window.gestionCommercialeLoaded) return Promise.resolve();
+            if (window._loadGestionCommercialeScriptsPromise) return window._loadGestionCommercialeScriptsPromise;
+            window._loadGestionCommercialeScriptsPromise = loadScriptOnDemand('js/pages/gestion-commerciale.js').then(function() {
+                window.gestionCommercialeLoaded = true;
+                console.log('✅ Script Gestion Commerciale chargé');
+            }).finally(function() {
+                window._loadGestionCommercialeScriptsPromise = null;
+            });
+            return window._loadGestionCommercialeScriptsPromise;
+        };
+
+        // Précharger tous les modules en arrière-plan après connexion (ouverture des vues à la demande)
+        window.preloadAllModuleScripts = function() {
+            if (window._moduleScriptsPreloadStarted) return;
+            window._moduleScriptsPreloadStarted = true;
+            var loaders = [
+                function() { return typeof loadExportScripts === 'function' ? loadExportScripts() : Promise.resolve(); },
+                function() { return typeof loadDocumentScripts === 'function' ? loadDocumentScripts() : Promise.resolve(); },
+                function() { return typeof loadHistoryScripts === 'function' ? loadHistoryScripts() : Promise.resolve(); },
+                function() { return typeof loadComparisonScripts === 'function' ? loadComparisonScripts() : Promise.resolve(); },
+                function() { return typeof loadBackupScripts === 'function' ? loadBackupScripts() : Promise.resolve(); },
+                function() { return typeof loadWorkflowScripts === 'function' ? loadWorkflowScripts() : Promise.resolve(); },
+                function() { return typeof loadGestionCommercialeScripts === 'function' ? loadGestionCommercialeScripts() : Promise.resolve(); }
+            ];
+            Promise.allSettled(loaders.map(function(fn) { return fn().catch(function() {}); })).then(function() {
+                console.log('✅ Préchargement des modules terminé');
+            });
+        };
+    </script>
+    
+    <!-- Scripts non critiques chargés à la demande uniquement (voir fonctions loadXXXScripts ci-dessus) -->
+    
+    <script>
+        // Fonction closeModal globale si elle n'existe pas déjà
+        if (typeof closeModal === 'undefined') {
+            function closeModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.remove();
+                }
+            }
+            window.closeModal = closeModal;
+        }
+    </script>
+    <!-- Fenêtre modale « Choisir l'exercice » (hors header, pour affichage correct en overlay) -->
+    <div id="exerciceNavigatorModal" class="exercice-navigator-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="exerciceNavigatorModalTitle">
+        <div class="exercice-navigator-modal-window">
+            <div class="exercice-navigator-modal-accent" aria-hidden="true"></div>
+            <button type="button" class="exercice-navigator-modal-close" aria-label="Fermer"><span aria-hidden="true">✕</span></button>
+            <div class="exercice-navigator-modal-header">
+                <div class="exercice-navigator-modal-icon" aria-hidden="true">📅</div>
+                <p class="exercice-navigator-modal-kicker">Contexte dossier</p>
+                <h2 id="exerciceNavigatorModalTitle" class="exercice-navigator-modal-title">Changer d'exercice</h2>
+                <p class="exercice-navigator-modal-desc">Sélectionnez la période comptable utilisée pour les écrans et calculs du dossier.</p>
+            </div>
+            <div class="exercice-navigator-modal-body">
+                <label for="exerciceNavigatorSelect" class="exercice-navigator-modal-label">Exercice actif</label>
+                <div class="exercice-navigator-select-shell">
+                    <select id="exerciceNavigatorSelect" class="exercice-navigator-select" aria-label="Liste des exercices">
+                        <!-- Rempli dynamiquement -->
+                    </select>
+                </div>
+                <span id="exerciceNavigatorLabel" class="exercice-navigator-dropdown-label"></span>
+                <a href="#" class="exercice-navigator-dropdown-link exercice-navigator-modal-cta" data-view="exercices">
+                    <span class="exercice-navigator-cta-icon" aria-hidden="true">📊</span>
+                    <span class="exercice-navigator-cta-text">Gérer les exercices</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!--
+        Synchronisation HUB React → dataManager
+        Ce script (defer, exécuté en dernier) lit le paramètre ?sc= passé par LegacyDashboardFrame
+        et s'assure que la société sélectionnée dans le HUB React est bien activée dans dataManager.
+        Il enregistre un DOMContentLoaded handler APRÈS celui de dashboard.js, de sorte qu'il
+        s'exécute après dataManager.loadFromLocalStorage().
+    -->
+    <script defer>
+    (function() {
+        'use strict';
+        function readStoredSessionSocieteCode() {
+            try {
+                var urlParams = new URLSearchParams(window.location.search);
+                var sc = (urlParams.get('sc') || '').trim();
+                if (sc) return sc;
+            } catch (_) {}
+            function readKey(key) {
+                try {
+                    var raw = localStorage.getItem(key);
+                    if (raw == null || raw === '') return '';
+                    try {
+                        var p = JSON.parse(raw);
+                        if (typeof p === 'string') return p.trim();
+                        if (p != null && typeof p !== 'object') return String(p).trim();
+                    } catch (_) {}
+                    return String(raw).trim();
+                } catch (_) { return ''; }
+            }
+            try {
+                var sk = (typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.CURRENT_SOCIETE_CODE)
+                    ? STORAGE_KEYS.CURRENT_SOCIETE_CODE
+                    : 'currentSocieteCode';
+                var c1 = readKey(sk);
+                if (c1) return c1;
+                return readKey('currentSocieteSessionCode') || '';
+            } catch (_) {}
+            return '';
+        }
+        function persistSessionCodes(canonical) {
+            if (!canonical) return;
+            try { localStorage.setItem('currentSocieteSessionCode', canonical); } catch (_) {}
+            try {
+                var sk = (typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.CURRENT_SOCIETE_CODE)
+                    ? STORAGE_KEYS.CURRENT_SOCIETE_CODE
+                    : 'currentSocieteCode';
+                localStorage.setItem(sk, JSON.stringify(canonical));
+            } catch (_) {}
+        }
+        function hubSyncWithRetry() {
+            var sc = readStoredSessionSocieteCode();
+            if (!sc) return;
+            var attempts = 0;
+            var max = 40;
+            function tick() {
+                attempts++;
+                try {
+                    if (typeof switchSocieteCourante === 'function') {
+                        var r = switchSocieteCourante(sc, { notify: false, skipConfirm: true });
+                        if (r && r.success) {
+                            try {
+                                var adm = (typeof dataManager !== 'undefined' && dataManager.getCurrentAdministrateur)
+                                    ? dataManager.getCurrentAdministrateur() : null;
+                                var c = adm && adm.societeCouranteCodeInterne ? String(adm.societeCouranteCodeInterne).trim() : sc;
+                                persistSessionCodes(c);
+                            } catch (_) { persistSessionCodes(sc); }
+                            console.log('✅ HUB sync: société + bus alignés ->', sc);
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('HUB sync:', e);
+                }
+                if (attempts < max) setTimeout(tick, 50);
+            }
+            tick();
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            var dataReady = (typeof window !== 'undefined' && window.dataManagerReady instanceof Promise)
+                ? window.dataManagerReady
+                : Promise.resolve();
+            dataReady.then(hubSyncWithRetry).catch(function() { hubSyncWithRetry(); });
+        });
+    })();
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

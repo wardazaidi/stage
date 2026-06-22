@@ -1,0 +1,506 @@
+{
+  "periode": "Juin – Juillet 2026",
+  "versionCible": "25.14 – 25.15",
+  "items": [
+    {
+      "id": "j06-01",
+      "mois": "2026-06",
+      "moduleId": "notesDeFrais",
+      "titre": "Pont NDF → brouillard Achats (v1)",
+      "priorite": "P0",
+      "statut": "planifie",
+      "description": "Génération des lignes achats à la validation ou transmission, avec prévisualisation et lien saisieAchatId.",
+      "conseils": ["Tester sur compte démo avant production", "Paramétrer les comptes par catégorie dans Paramètres"]
+    },
+    {
+      "id": "j06-02",
+      "mois": "2026-06",
+      "moduleId": "fraisKilometriques",
+      "titre": "Pont IK → brouillard Achats (v1)",
+      "priorite": "P0",
+      "statut": "planifie",
+      "description": "À la validation mensuelle : une ligne achat par salarié ou une ligne globale selon paramètre société.",
+      "conseils": ["Compte 625 et 421 configurables dans ik_parametrage", "Vérifier le mois verrouillé avant regénération"]
+    },
+    {
+      "id": "j06-03",
+      "mois": "2026-06",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "ETL comptabilité → PostgreSQL",
+      "priorite": "P0",
+      "statut": "planifie",
+      "description": "Synchroniser exercice.comptabilite vers tables comptabilite_exercice, plan_compte, ecritures (lecture API).",
+      "conseils": ["npm run db:init avant tests", "Conserver payload_json en secours"]
+    },
+    {
+      "id": "j06-04",
+      "mois": "2026-06",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Export FEC — première version",
+      "priorite": "P0",
+      "statut": "planifie",
+      "description": "Export CSV normé DGFiP depuis les écritures de l’exercice actif, avec contrôle préalable.",
+      "conseils": ["Lancer Diagnostic avant export", "Archiver le fichier en GED Liasse"]
+    },
+    {
+      "id": "j06-05",
+      "mois": "2026-06",
+      "moduleId": "diagnostic",
+      "titre": "Diagnostic croisé NDF / IK / compta (v2)",
+      "priorite": "P0",
+      "statut": "planifie",
+      "description": "Contrôles : NDF transmise sans GED, IK sans écriture, balance déséquilibrée, comptes hors plan.",
+      "conseils": ["Bouton « Corriger » vers le module et la ligne concernée"]
+    },
+    {
+      "id": "j06-06",
+      "mois": "2026-06",
+      "moduleId": "documents",
+      "titre": "GED ↔ écriture — lien simple",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Associer ecritureId à un document GED ; ouvrir la pièce depuis le journal.",
+      "conseils": ["Rubrique cohérente avec le journal (ACH, VTE, OD)"]
+    },
+    {
+      "id": "j06-07",
+      "mois": "2026-06",
+      "moduleId": "gestionCommerciale",
+      "titre": "Facture comptabilisée → saisie Ventes",
+      "priorite": "P0",
+      "statut": "planifie",
+      "description": "Statut Comptabilisé : création ou mise à jour automatique de la ligne vente et de l’écriture VTE.",
+      "conseils": ["Gérer acompte et solde en deux lignes si besoin", "Auxiliaire client depuis la fiche facture"]
+    },
+    {
+      "id": "j06-08",
+      "mois": "2026-06",
+      "moduleId": "workflow",
+      "titre": "Modèle workflow « Validation NDF »",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Circuit prédéfini Brouillon → Soumis → Approuvé avec notifications messagerie.",
+      "conseils": ["Désactiver l’édition après soumission", "Journal des validateurs"]
+    },
+    {
+      "id": "j06-09",
+      "mois": "2026-06",
+      "moduleId": "dashboardAnalytics",
+      "titre": "Tableau de bord — KPI frais & compta",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Widgets : NDF en attente, mois IK non validés, lignes brouillard, rapprochements ouverts.",
+      "conseils": ["Clic sur widget = navigation filtrée"]
+    },
+    {
+      "id": "j06-10",
+      "mois": "2026-06",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Import relevé bancaire CSV (bêta)",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Import mouvements 512 ; propositions de rapprochement avec écritures BQ.",
+      "conseils": ["Modèle CSV documenté dans Import Excel", "Archiver le relevé en GED Trésorerie"]
+    },
+    {
+      "id": "j06-11",
+      "mois": "2026-06",
+      "moduleId": "exercices",
+      "titre": "Check-list clôture exercice",
+      "priorite": "P0",
+      "statut": "planifie",
+      "description": "Assistant avant statut clôturé : NDF, IK, balance, GED, rapprochements.",
+      "conseils": ["Bloquer la clôture si P0 Diagnostic en échec (option)"]
+    },
+    {
+      "id": "j06-12",
+      "mois": "2026-06",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "À-nouveaux — assistant (bêta)",
+      "priorite": "P0",
+      "statut": "planifie",
+      "description": "Reprise des soldes de bilan depuis N-1 vers journal AN avec prévisualisation.",
+      "conseils": ["Exclure comptes de gestion", "Comparer balance N et N-1"]
+    },
+    {
+      "id": "j06-13",
+      "mois": "2026-06",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Saisie Ventes — ergonomie alignée Achats",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Navigation clavier, blur, duplication ligne, groupes comme le brouillard achats.",
+      "conseils": ["Réutiliser les composants Brouillard existants"]
+    },
+    {
+      "id": "j06-14",
+      "mois": "2026-06",
+      "moduleId": "notesDeFrais",
+      "titre": "Justificatif par ligne → GED",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Joindre un fichier par ligne NDF ; dépôt rubrique Achats › Notes de frais.",
+      "conseils": ["Option « transmission impossible sans PJ »", "Prévisualisation PDF inline"]
+    },
+    {
+      "id": "j06-15",
+      "mois": "2026-06",
+      "moduleId": "fraisKilometriques",
+      "titre": "Import trajets CSV",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Modèle Excel/CSV : date, km, véhicule, motif ; détection doublons.",
+      "conseils": ["Passer par Imports en attente pour validation", "Mapper immatriculation → véhicule"]
+    },
+    {
+      "id": "j06-16",
+      "mois": "2026-06",
+      "moduleId": "fraisKilometriques",
+      "titre": "Barème kilométrique 2026 intégré",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Référentiel barème officiel par année ; affichage version dans l’en-tête IK.",
+      "conseils": ["Recalcul pro forma des mois non validés", "Documenter la source BOFiP"]
+    },
+    {
+      "id": "j06-17",
+      "mois": "2026-06",
+      "moduleId": "messagerie",
+      "titre": "Rappels automatiques NDF en attente",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Notification si NDF validée non transmise depuis X jours.",
+      "conseils": ["Délai réglable dans Délais & paramètres", "dedup_key pour éviter le spam"]
+    },
+    {
+      "id": "j06-18",
+      "mois": "2026-06",
+      "moduleId": "notesDeFrais",
+      "titre": "Saisie mobile — ligne rapide",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Formulaire compact responsive : date, montant, catégorie, photo.",
+      "conseils": ["Tester sur viewport 390px", "Dupliquer la ligne précédente"]
+    },
+    {
+      "id": "j06-19",
+      "mois": "2026-06",
+      "moduleId": "parametres",
+      "titre": "Paramètres mapping NDF → comptes PCG",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Grille catégorie NDF / compte charge par société, persistée hub et PostgreSQL.",
+      "conseils": ["Préremplir depuis le plan comptable classe 6", "Exporter la grille en CSV"]
+    },
+    {
+      "id": "j06-20",
+      "mois": "2026-06",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Rapprochement — suggestions de pointage",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Proposer les écritures 512 par montant et date à rapprocher.",
+      "conseils": ["Valider en masse avec case à cocher", "Conserver le pointage manuel"]
+    },
+    {
+      "id": "j06-21",
+      "mois": "2026-06",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Lettrage — propositions 401/411",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Suggérer les lettrages par montant exact et proximité de date.",
+      "conseils": ["Afficher le code LET avant validation", "Journal des refus"]
+    },
+    {
+      "id": "j06-22",
+      "mois": "2026-06",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Bilan PDF (bêta)",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "État de synthèse actif/passif à partir de la balance, export PDF.",
+      "conseils": ["Comparer avec balance du même exercice", "Archiver en GED"]
+    },
+    {
+      "id": "j06-23",
+      "mois": "2026-06",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "API lecture compta PostgreSQL",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Endpoints GET ecritures / balance pour l’exercice actif (mode dev:pg).",
+      "conseils": ["Cache finaxis:apiCacheReady", "Fallback hub JSON si API absente"]
+    },
+    {
+      "id": "j06-24",
+      "mois": "2026-06",
+      "moduleId": "maSocieteModules",
+      "titre": "Badge feuille de route sur les cartes modules",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Afficher le nombre d’évolutions P0/P1 planifiées par module.",
+      "conseils": ["Lien vers Évolutions filtré par moduleId"]
+    },
+    {
+      "id": "j06-25",
+      "mois": "2026-06",
+      "moduleId": "notesDeFrais",
+      "titre": "Tests automatisés pont NDF ↔ compta",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Suite Vitest : génération ligne achat, idempotence, exercice clôturé.",
+      "conseils": ["Fixtures plan PCG minimal", "CI sur chaque PR compta"]
+    },
+    {
+      "id": "j07-01",
+      "mois": "2026-07",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Export FEC — conformité renforcée",
+      "priorite": "P0",
+      "statut": "planifie",
+      "description": "Contrôles champs obligatoires, CompAuxNum, validation libellés ; rapport d’erreurs.",
+      "conseils": ["Tester avec logiciel contrôle tiers", "Versionner le fichier exporté"]
+    },
+    {
+      "id": "j07-02",
+      "mois": "2026-07",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Clôture comptable — verrouillage écritures",
+      "priorite": "P0",
+      "statut": "planifie",
+      "description": "Assistant clôture : écritures de résultat, flag verrouillee, lien exercice clôturé.",
+      "conseils": ["Déclôturer réservé admin", "Journal des opérations de clôture"]
+    },
+    {
+      "id": "j07-03",
+      "mois": "2026-07",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Préparation déclaration TVA (CA3)",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Ventilation collectée/déductible par période depuis écritures et codes TVA.",
+      "conseils": ["Étendre l’onglet Contrôle TVA", "Export CSV pour reprise liasse"]
+    },
+    {
+      "id": "j07-04",
+      "mois": "2026-07",
+      "moduleId": "notesDeFrais",
+      "titre": "OCR facture — préremplissage ligne (bêta)",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Extraction montant, date, TVA depuis photo/PDF avec validation utilisateur.",
+      "conseils": ["Toujours stocker l’original en GED", "Indiquer « à vérifier » sur la ligne"]
+    },
+    {
+      "id": "j07-05",
+      "mois": "2026-07",
+      "moduleId": "notesDeFrais",
+      "titre": "Multi-notes par salarié et par mois",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Option société : une NDF par salarié/mois au lieu d’un document unique.",
+      "conseils": ["Conserver le mode document unique", "Tableau de suivi agrégé dirigeant"]
+    },
+    {
+      "id": "j07-06",
+      "mois": "2026-07",
+      "moduleId": "fraisKilometriques",
+      "titre": "Distance assistée (saisie adresses)",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Départ/arrivée → distance proposée ; conservation de la valeur validée.",
+      "conseils": ["Mention « estimation » si calcul auto", "Saisie manuelle toujours possible"]
+    },
+    {
+      "id": "j07-07",
+      "mois": "2026-07",
+      "moduleId": "documents",
+      "titre": "Recherche GED full-text",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Indexation texte PDF côté serveur ; recherche globale par exercice.",
+      "conseils": ["Indexation asynchrone", "Limiter aux 12 derniers mois par défaut"]
+    },
+    {
+      "id": "j07-08",
+      "mois": "2026-07",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Analytique par établissement (v1)",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Section analytique sur lignes d’écriture ; balance par établissement.",
+      "conseils": ["Liste dérivée des établissements du réseau", "Export CSV analytique"]
+    },
+    {
+      "id": "j07-09",
+      "mois": "2026-07",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Emprunts — écritures assurance et frais",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Comptabiliser frais dossier et assurance par échéance si options cochées.",
+      "conseils": ["Vérifier comptes 627 et 616 dans le plan", "Lien saisieEcritureId par échéance"]
+    },
+    {
+      "id": "j07-10",
+      "mois": "2026-07",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Immobilisations — assistant sortie d’actif",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Cession : VNC, plus/moins-value, écritures complètes, statut sorti.",
+      "conseils": ["Bloquer si dotations comptabilisées non extournées", "GED acte de cession"]
+    },
+    {
+      "id": "j07-11",
+      "mois": "2026-07",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Périodiques — calendrier et génération en masse",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Vue calendrier des échéances ; bouton « Générer le mois » pour tous les contrats actifs.",
+      "conseils": ["Ne pas dupliquer si ligne déjà générée", "Log des générations"]
+    },
+    {
+      "id": "j07-12",
+      "mois": "2026-07",
+      "moduleId": "gestionCommerciale",
+      "titre": "Relances clients et suivi encaissement",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Liste factures impayées, relance mailto, lien rapprochement 411.",
+      "conseils": ["Filtrer par ancienneté > 30 jours", "Ne pas relancer les avoirs"]
+    },
+    {
+      "id": "j07-13",
+      "mois": "2026-07",
+      "moduleId": "fraisKilometriques",
+      "titre": "Workflow déclôture IK intégré",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Demande déclôture → notification admin → acceptation avec audit PDF.",
+      "conseils": ["Motif ≥ 8 caractères", "Exporter le motif en GED"]
+    },
+    {
+      "id": "j07-14",
+      "mois": "2026-07",
+      "moduleId": "notesDeFrais",
+      "titre": "ETL PostgreSQL NDF complet",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Sync note_de_frais et lignes depuis hub ; API CRUD.",
+      "conseils": ["Aligner sur migrate-kv-to-relational", "Tests intégration API"]
+    },
+    {
+      "id": "j07-15",
+      "mois": "2026-07",
+      "moduleId": "documents",
+      "titre": "Sync GED serveur ↔ IndexedDB",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Bidirectionnel métadonnées ; binaire sur ged_fichier ou IDB selon taille.",
+      "conseils": ["Checksum SHA256", "Mode hors-ligne avec file d’attente"]
+    },
+    {
+      "id": "j07-16",
+      "mois": "2026-07",
+      "moduleId": "workspaceAssignment",
+      "titre": "Espaces société — API registre",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "CRUD platform_workspace via API ; sync linkedWorkspaceIds.",
+      "conseils": ["Migration depuis IndexedDB", "Notifications attribution inchangées"]
+    },
+    {
+      "id": "j07-17",
+      "mois": "2026-07",
+      "moduleId": "notesDeFrais",
+      "titre": "Pack export expert-comptable",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "ZIP : PDF NDF, CSV lignes, liens GED, extrait FEC des écritures liées.",
+      "conseils": ["Nom de fichier standardisé", "Inclure README.txt dans le ZIP"]
+    },
+    {
+      "id": "j07-18",
+      "mois": "2026-07",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Validation à quatre yeux (OD sensibles)",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Seuil montant ou liste comptes : second validateur avant comptabilisation.",
+      "conseils": ["Module Workflow", "Notification au validateur"]
+    },
+    {
+      "id": "j07-19",
+      "mois": "2026-07",
+      "moduleId": "calendrier",
+      "titre": "Calendrier fiscal ↔ Taxes & impôts",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Une source d’échéances ; sync bidirectionnelle des dates.",
+      "conseils": ["Éviter les doublons de rappels", "Filtrer par régime TVA"]
+    },
+    {
+      "id": "j07-20",
+      "mois": "2026-07",
+      "moduleId": "statistiques",
+      "titre": "Statistiques compta multi-exercices",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Graphiques charges/produits et trésorerie sur 3 exercices.",
+      "conseils": ["Respecter les droits société", "Export PNG pour rapport"]
+    },
+    {
+      "id": "j07-21",
+      "mois": "2026-07",
+      "moduleId": "importExcel",
+      "titre": "Import journal compta v2",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Mapping colonnes flexible, preview diff, rollback lot.",
+      "conseils": ["Ne pas écraser le plan PCG", "File Imports en attente"]
+    },
+    {
+      "id": "j07-22",
+      "mois": "2026-07",
+      "moduleId": "historiqueModifications",
+      "titre": "Audit des écritures comptabilisées",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Traces : création, modification, décomptabilisation, auteur, horodatage.",
+      "conseils": ["Lier finaxis_audit", "Filtrer par journal et période"]
+    },
+    {
+      "id": "j07-23",
+      "mois": "2026-07",
+      "moduleId": "about",
+      "titre": "Release produit v25.14",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Version bundle : ponts NDF/IK/compta, FEC v1, check-list clôture, notices à jour.",
+      "conseils": ["Mettre à jour moduleNoticeVersions.json", "Changelog aboutChangelog.json"]
+    },
+    {
+      "id": "j07-24",
+      "mois": "2026-07",
+      "moduleId": "comptabiliteGenerale",
+      "titre": "Grand livre — performance pagination serveur",
+      "priorite": "P1",
+      "statut": "planifie",
+      "description": "Pagination API pour comptes à fort volume ; chargement progressif.",
+      "conseils": ["Conserver mode tout-en-mémoire en hub seul", "Indicateur de chargement"]
+    },
+    {
+      "id": "j07-25",
+      "mois": "2026-07",
+      "moduleId": "evolutionsRoadmap",
+      "titre": "Documentation interactive in-app",
+      "priorite": "P2",
+      "statut": "planifie",
+      "description": "Liens contextuels depuis chaque module vers extraits CONSEILS_UTILISATION et notices.",
+      "conseils": ["Icône ? dans l’en-tête des vues natives", "Ne pas dupliquer tout le CDC"]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+import{j as i}from"./main-CEmgANyJ.js";import r from"./LiensEtablissementsView-BAYSlZhf.js";import"./nativeViewStyles-UnotoAm2.js";import"./hubDeletionRules-CrNK4KGp.js";function m(){return i.jsx(r,{variant:"lierFocus"})}export{m as default};

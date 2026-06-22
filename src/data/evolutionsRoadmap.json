@@ -1,0 +1,516 @@
+{
+  "version": "1.1",
+  "updated": "Mai 2026 (planning juin–juillet ajouté)",
+  "productVersion": "25.13",
+  "conseilsTransverses": [
+    {
+      "titre": "Exercice actif avant toute saisie",
+      "texte": "Vérifiez l’exercice en en-tête HUB : GED, compta, NDF et IK sont filtrés par période. Une bascule d’exercice sans contrôle provoque des écritures ou pièces hors période."
+    },
+    {
+      "titre": "Chaîne GED → compta → contrôle",
+      "texte": "Archiver en GED aux étapes métier (transmission NDF, validation IK, envoi facture), puis générer le brouillard comptable, valider en brouillon et comptabiliser. Le Diagnostic doit être vert avant clôture."
+    },
+    {
+      "titre": "Plan PCG à jour",
+      "texte": "Fusionnez le catalogue ANC, conservez les comptes mouvementés entre exercices. Les immobilisations refusent tout compte hors plan : anticipez la création des comptes 2/28/681."
+    },
+    {
+      "titre": "Sauvegarde et export JSON",
+      "texte": "Avant refonte de paramètres ou import massif : Sauvegarde locale. Export JSON du dossier pour reprise après test."
+    },
+    {
+      "titre": "Droits collaborateurs",
+      "texte": "Accordez Notes de frais / IK / Compta séparément dans Utilisateurs Ma Société. La déclôture IK reste réservée à l’administrateur."
+    }
+  ],
+  "modules": [
+    {
+      "id": "notesDeFrais",
+      "focus": true,
+      "evolutions": [
+        {
+          "id": "ndf-01",
+          "titre": "Génération automatique des lignes achats compta",
+          "priorite": "P0",
+          "statut": "manquant",
+          "description": "À la validation ou au remboursement : créer une ou plusieurs lignes dans le brouillard Achats (compte charge, TVA, fournisseur = salarié) avec prévisualisation avant injection.",
+          "conseils": ["Mapper chaque catégorie NDF vers un compte PCG du plan", "Regrouper par mois ou par pièce selon paramètre société", "Lien retour NDF ↔ saisieAchatId"]
+        },
+        {
+          "id": "ndf-02",
+          "titre": "Comptabilisation en un clic depuis la NDF",
+          "priorite": "P0",
+          "statut": "manquant",
+          "description": "Bouton « Vers compta » : bascule brouillon → comptabilisé avec contrôle équilibre et date dans l’exercice actif.",
+          "conseils": ["Bloquer si exercice clôturé", "Afficher le numéro de pièce ACH généré"]
+        },
+        {
+          "id": "ndf-03",
+          "titre": "Pièces justificatives par ligne → GED",
+          "priorite": "P1",
+          "statut": "manquant",
+          "description": "Joindre ticket / facture par ligne ; dépôt automatique rubrique Achats › NDF avec lien vers la ligne.",
+          "conseils": ["Prévisualisation inline", "Refuser transmission globale si ligne sans justificatif (option)"]
+        },
+        {
+          "id": "ndf-04",
+          "titre": "Workflow d’approbation dirigeant",
+          "priorite": "P1",
+          "statut": "manquant",
+          "description": "Étapes : Brouillon → Soumis → Approuvé → Validé → Transmis ; notifications messagerie et verrouillage édition.",
+          "conseils": ["Réutiliser le module Workflow", "Historiser qui a approuvé et quand"]
+        },
+        {
+          "id": "ndf-05",
+          "titre": "TVA récupérable par ligne",
+          "priorite": "P1",
+          "statut": "partiel",
+          "description": "Saisie taux / montant TVA par ligne avec contrôle cohérence TTC = HT + TVA et code TVA du plan.",
+          "conseils": ["Types « restaurant » : taux réduit ou non déductible selon fiscal", "Préremplir depuis codes TVA compta"]
+        },
+        {
+          "id": "ndf-06",
+          "titre": "Anti-doublon avec frais kilométriques",
+          "priorite": "P1",
+          "statut": "suggere",
+          "description": "Alerte si une ligne « transport / carburant » coexiste avec des IK sur la même période et le même salarié.",
+          "conseils": ["Lien vers Frais kilométriques filtré par mois", "Exclure catégories déjà couvertes par IK"]
+        },
+        {
+          "id": "ndf-07",
+          "titre": "Saisie mobile fluide (ligne rapide)",
+          "priorite": "P1",
+          "statut": "suggere",
+          "description": "Formulaire compact : date, montant, catégorie, photo ; file d’attente hors connexion puis sync.",
+          "conseils": ["Raccourci « Dupliquer la ligne précédente »", "Scan code-barres date sur ticket"]
+        },
+        {
+          "id": "ndf-08",
+          "titre": "Multi-notes par salarié / par mois",
+          "priorite": "P2",
+          "statut": "manquant",
+          "description": "Aujourd’hui : un document unique par exercice. Option : une NDF par salarié et par mois civil.",
+          "conseils": ["Conserver le mode « document unique » en paramètre", "Tableau de suivi agrégé pour le dirigeant"]
+        },
+        {
+          "id": "ndf-09",
+          "titre": "Remboursement partiel et avoir de NDF",
+          "priorite": "P2",
+          "statut": "manquant",
+          "description": "Marquer lignes refusées, recalculer le net à rembourser, trace du motif.",
+          "conseils": ["Ne pas supprimer la ligne : statut « refusée »", "Export CSV motif + montant"]
+        },
+        {
+          "id": "ndf-10",
+          "titre": "Export pack expert-comptable",
+          "priorite": "P2",
+          "statut": "suggere",
+          "description": "ZIP : PDF NDF, CSV lignes, liens GED, prochainement extrait FEC des écritures liées.",
+          "conseils": ["Nom de fichier = exercice + salarié + date transmission"]
+        },
+        {
+          "id": "ndf-11",
+          "titre": "OCR / import facture fournisseur",
+          "priorite": "P3",
+          "statut": "a_venir",
+          "description": "Extraction montant, date, TVA depuis photo ou PDF pour préremplir la ligne.",
+          "conseils": ["Toujours valider avant enregistrement", "Stocker l’original en GED"]
+        }
+      ]
+    },
+    {
+      "id": "fraisKilometriques",
+      "focus": true,
+      "evolutions": [
+        {
+          "id": "ik-01",
+          "titre": "Génération comptable mensuelle automatique",
+          "priorite": "P0",
+          "statut": "manquant",
+          "description": "À la validation du mois : créer une ligne achat (compte 625 / 6251 selon barème, contrepartie 421 ou 467) avec libellé « IK mois YYYY-MM ».",
+          "conseils": ["Paramétrer le compte charge et le compte de liaison", "Montant = total indemnités du mois validé"]
+        },
+        {
+          "id": "ik-02",
+          "titre": "Lien trajet ↔ véhicule du parc",
+          "priorite": "P0",
+          "statut": "partiel",
+          "description": "Sélection véhicule obligatoire : puissance fiscale et type (thermique / électrique) depuis la vue Véhicules, sans ressaisie.",
+          "conseils": ["Synchroniser immatriculation et CV", "Alerte si véhicule vendu mais encore utilisé en IK"]
+        },
+        {
+          "id": "ik-03",
+          "titre": "Barème officiel mis à jour automatiquement",
+          "priorite": "P1",
+          "statut": "suggere",
+          "description": "Référentiel barème BOFIP par année ; notification à l’ouverture d’un nouvel exercice.",
+          "conseils": ["Afficher la version du barème dans l’en-tête", "Recalcul pro forma des mois non validés"]
+        },
+        {
+          "id": "ik-04",
+          "titre": "Plafond kilométrique annuel et alertes",
+          "priorite": "P1",
+          "statut": "manquant",
+          "description": "Cumul km par véhicule et par salarié ; alerte avant dépassement des seuils du barème.",
+          "conseils": ["Graphique km / mois", "Bloquer validation si dépassement (option stricte)"]
+        },
+        {
+          "id": "ik-05",
+          "titre": "Import trajets (CSV / calendrier)",
+          "priorite": "P1",
+          "statut": "manquant",
+          "description": "Import en masse : date, distance, motif, véhicule ; contrôle doublons.",
+          "conseils": ["Modèle Excel dans Import Excel", "Prévisualisation avant fusion"]
+        },
+        {
+          "id": "ik-06",
+          "titre": "Calcul distance assisté",
+          "priorite": "P2",
+          "statut": "a_venir",
+          "description": "Saisie adresse départ / arrivée → distance proposée (API cartographie ou saisie manuelle validée).",
+          "conseils": ["Conserver la distance saisie comme valeur légale", "Mention « estimation » si API"]
+        },
+        {
+          "id": "ik-07",
+          "titre": "Fusion multi-salariés sur un mois",
+          "priorite": "P2",
+          "statut": "manquant",
+          "description": "Vue consolidée entreprise : tous les IK du mois, une écriture compta par salarié ou une écriture globale.",
+          "conseils": ["Utile pour TPE multi-conducteurs", "Détail par salarié en analytique"]
+        },
+        {
+          "id": "ik-08",
+          "titre": "Workflow validation RH / compta",
+          "priorite": "P1",
+          "statut": "partiel",
+          "description": "Renforcer déclôture : demande → acceptation admin avec journal d’audit ; notification messagerie.",
+          "conseils": ["Ne pas déclôturer sans motif ≥ 8 caractères (déjà en place)", "Export PDF du motif"]
+        },
+        {
+          "id": "ik-09",
+          "titre": "Contrôle cohérence avec NDF",
+          "priorite": "P1",
+          "statut": "suggere",
+          "description": "Signaler les lignes NDF « transport » sur un mois déjà validé en IK.",
+          "conseils": ["Bandeau lien croisé vers Notes de frais"]
+        },
+        {
+          "id": "ik-10",
+          "titre": "Historique N / N-1 par véhicule",
+          "priorite": "P2",
+          "statut": "suggere",
+          "description": "Comparer indemnités et km entre exercices pour le même parc.",
+          "conseils": ["S’appuyer sur la vue Comparaison ou un onglet dédié IK"]
+        }
+      ]
+    },
+    {
+      "id": "comptabiliteGenerale",
+      "focus": true,
+      "evolutions": [
+        {
+          "id": "cpt-01",
+          "titre": "Pont NDF / IK → brouillard Achats",
+          "priorite": "P0",
+          "statut": "manquant",
+          "description": "Entrées de menu contextuel depuis Notes de frais et Frais kilométriques vers les lignes générées ; badge « origine NDF/IK » sur la ligne achat.",
+          "conseils": ["Idempotent : ne pas regénérer si saisieAchatId existe"]
+        },
+        {
+          "id": "cpt-02",
+          "titre": "Pont Gestion commerciale → brouillard Ventes",
+          "priorite": "P0",
+          "statut": "partiel",
+          "description": "Facture « Comptabilisée » : créer / mettre à jour la ligne vente et l’écriture VTE avec auxiliaire client.",
+          "conseils": ["Synchroniser numéro facture et pièce", "Gérer acompte / solde en plusieurs lignes"]
+        },
+        {
+          "id": "cpt-03",
+          "titre": "Export FEC (Fichier des Écritures Comptables)",
+          "priorite": "P0",
+          "statut": "manquant",
+          "description": "Export normé DGFiP : JournalCode, EcritureNum, CompteNum, CompAuxNum, PieceRef, EcritureDate, Debit, Credit…",
+          "conseils": ["Contrôle préalable Diagnostic", "Filtrer par exercice et période"]
+        },
+        {
+          "id": "cpt-04",
+          "titre": "À-nouveaux automatiques N / N-1",
+          "priorite": "P0",
+          "statut": "manquant",
+          "description": "Reprise des soldes de bilan à l’ouverture ; journal AN ; lettrage reporté en option.",
+          "conseils": ["Exclure comptes de gestion", "Prévisualisation avant validation AN"]
+        },
+        {
+          "id": "cpt-05",
+          "titre": "Clôture comptable de l’exercice",
+          "priorite": "P0",
+          "statut": "manquant",
+          "description": "Assistant : contrôles (balance équilibrée, rapprochements OK, TVA), écritures de résultat, verrouillage des écritures.",
+          "conseils": ["Lier au statut exercice « clôturé »", "Déclôturer réservé super-admin"]
+        },
+        {
+          "id": "cpt-06",
+          "titre": "Bilan et compte de résultat",
+          "priorite": "P1",
+          "statut": "manquant",
+          "description": "États de synthèse à partir du plan PCG : actif/passif, charges/produits, comparatif N-1.",
+          "conseils": ["Export PDF", "Lien vers rubrique GED Liasse"]
+        },
+        {
+          "id": "cpt-07",
+          "titre": "Déclaration TVA (CA3) — préparation",
+          "priorite": "P1",
+          "statut": "manquant",
+          "description": "Ventilation collectée / déductible par période à partir des écritures et codes TVA.",
+          "conseils": ["Onglet Contrôle TVA existant : étendre vers export déclaration", "Marquer écritures « incluses CA3 »"]
+        },
+        {
+          "id": "cpt-08",
+          "titre": "Import relevé bancaire (CSV / OFX)",
+          "priorite": "P1",
+          "statut": "manquant",
+          "description": "Propositions de rapprochement : rapprocher mouvements 512 avec écritures BQ non lettrées.",
+          "conseils": ["Compléter le rapprochement manuel actuel", "Archiver le relevé en GED Trésorerie"]
+        },
+        {
+          "id": "cpt-09",
+          "titre": "Lettrage assisté par IA / règles",
+          "priorite": "P2",
+          "statut": "suggere",
+          "description": "Propositions de lettrage 401/411 par montant, date, libellé ; validation en masse.",
+          "conseils": ["Conserver le lettrage manuel", "Journal des propositions refusées"]
+        },
+        {
+          "id": "cpt-10",
+          "titre": "Analytique (axes / sections)",
+          "priorite": "P2",
+          "statut": "manquant",
+          "description": "Ventilation par établissement, projet ou activité sur chaque ligne d’écriture.",
+          "conseils": ["Aligner avec les établissements du réseau", "Balance analytique"]
+        },
+        {
+          "id": "cpt-11",
+          "titre": "Budget prévisionnel vs réalisé",
+          "priorite": "P3",
+          "statut": "a_venir",
+          "description": "Saisie budget par compte et par mois ; écarts dans le tableau de bord.",
+          "conseils": ["Commencer par classe 6 et 7"]
+        },
+        {
+          "id": "cpt-12",
+          "titre": "Pièces jointes sur écritures",
+          "priorite": "P1",
+          "statut": "manquant",
+          "description": "Lier une ou plusieurs pièces GED à une écriture ou ligne de brouillard.",
+          "conseils": ["Icône trombone dans Journal et Grand livre", "Ouvrir GED filtrée sur la pièce"]
+        },
+        {
+          "id": "cpt-13",
+          "titre": "Validation à quatre yeux (OD sensibles)",
+          "priorite": "P2",
+          "statut": "manquant",
+          "description": "Seuil montant ou comptes 6xx/7xx : second validateur avant comptabilisation.",
+          "conseils": ["Module Workflow", "Notification messagerie"]
+        },
+        {
+          "id": "cpt-14",
+          "titre": "Stocks et inventaire",
+          "priorite": "P3",
+          "statut": "a_venir",
+          "description": "Comptes 3xx, mouvements, variation ; lien achats marchandises.",
+          "conseils": ["Hors périmètre PME simple — activer par paramètre"]
+        },
+        {
+          "id": "cpt-15",
+          "titre": "Paie → OD automatiques",
+          "priorite": "P2",
+          "statut": "a_venir",
+          "description": "Import bulletin ou fichier paie → écritures charges / dettes sociales.",
+          "conseils": ["Lien module Social", "Modèle import Excel"]
+        },
+        {
+          "id": "cpt-16",
+          "titre": "Multi-devises",
+          "priorite": "P3",
+          "statut": "a_venir",
+          "description": "Saisie en devise, cours, écarts de conversion.",
+          "conseils": ["Priorité basse sauf exportateurs"]
+        },
+        {
+          "id": "cpt-17",
+          "titre": "Amélioration saisie Ventes (fluidité)",
+          "priorite": "P1",
+          "statut": "partiel",
+          "description": "Même ergonomie que Achats : navigation clavier, blur, groupes, duplication ligne.",
+          "conseils": ["Harmoniser avec SaisieAchatsBrouillardSection"]
+        },
+        {
+          "id": "cpt-18",
+          "titre": "Emprunts : écritures d’assurance et frais",
+          "priorite": "P2",
+          "statut": "partiel",
+          "description": "Comptabiliser frais dossier et assurance séparée sur chaque échéance si option cochée.",
+          "conseils": ["Vérifier comptes 627 / 616 dans le plan"]
+        },
+        {
+          "id": "cpt-19",
+          "titre": "Périodiques : prévision annuelle",
+          "priorite": "P2",
+          "statut": "suggere",
+          "description": "Calendrier des échéances à venir et bouton « Générer le mois » en masse.",
+          "conseils": ["Éviter doublons si ligne déjà générée pour le mois"]
+        },
+        {
+          "id": "cpt-20",
+          "titre": "Immos : cession et sortie d’actif",
+          "priorite": "P1",
+          "statut": "partiel",
+          "description": "Assistant sortie : VNC, plus/moins-value, écriture de cession complète.",
+          "conseils": ["Statut « sorti » déjà prévu — compléter le moteur d’écritures"]
+        }
+      ]
+    },
+    {
+      "id": "gestionCommerciale",
+      "evolutions": [
+        {
+          "id": "gc-01",
+          "titre": "Comptabilisation facture native",
+          "priorite": "P0",
+          "statut": "partiel",
+          "description": "Statut Comptabilisé : ligne vente + écriture sans ressaisie ; gestion avoirs en extourne.",
+          "conseils": ["Tester cycle acompte/solde", "Vérifier TVA et compte produit"]
+        },
+        {
+          "id": "gc-02",
+          "titre": "Relances clients et échéancier",
+          "priorite": "P1",
+          "statut": "manquant",
+          "description": "Factures impayées, relance mailto, lien encaissement compta 411.",
+          "conseils": ["S’appuyer sur le suivi acompte/solde existant"]
+        },
+        {
+          "id": "gc-03",
+          "titre": "Bon de commande → devis → facture",
+          "priorite": "P2",
+          "statut": "partiel",
+          "description": "Chaîne documentaire complète avec numérotation paramétrable.",
+          "conseils": ["Paramètres exercice : premiers numéros"]
+        }
+      ]
+    },
+    {
+      "id": "documents",
+      "evolutions": [
+        {
+          "id": "ged-01",
+          "titre": "Lien bidirectionnel GED ↔ écriture",
+          "priorite": "P0",
+          "statut": "manquant",
+          "description": "Depuis une pièce GED : voir les écritures liées ; depuis compta : ouvrir la pièce.",
+          "conseils": ["Métadonnée ecritureId sur document"]
+        },
+        {
+          "id": "ged-02",
+          "titre": "Recherche full-text et OCR",
+          "priorite": "P2",
+          "statut": "a_venir",
+          "description": "Indexer le texte des PDF pour recherche globale.",
+          "conseils": ["Traitement asynchrone pour gros volumes"]
+        }
+      ]
+    },
+    {
+      "id": "maSocieteModules",
+      "evolutions": [
+        {
+          "id": "mod-01",
+          "titre": "Badge « évolutions prévues » par module",
+          "priorite": "P2",
+          "statut": "planifie",
+          "description": "Afficher sur chaque carte le nombre d’items P0/P1 de la feuille de route.",
+          "conseils": ["Lien vers Évolutions & suggestions filtré"]
+        }
+      ]
+    },
+    {
+      "id": "dashboardAnalytics",
+      "evolutions": [
+        {
+          "id": "dash-01",
+          "titre": "KPI compta + NDF + IK",
+          "priorite": "P1",
+          "statut": "manquant",
+          "description": "Encours brouillard, NDF en attente, mois IK non validés, rapprochements ouverts.",
+          "conseils": ["Clic → module concerné"]
+        }
+      ]
+    },
+    {
+      "id": "diagnostic",
+      "evolutions": [
+        {
+          "id": "diag-01",
+          "titre": "Contrôles NDF / IK / compta croisés",
+          "priorite": "P0",
+          "statut": "manquant",
+          "description": "NDF transmise sans GED, IK validé sans écriture, balance déséquilibrée, comptes hors plan.",
+          "conseils": ["Bouton corriger vers le module"]
+        }
+      ]
+    },
+    {
+      "id": "importExcel",
+      "evolutions": [
+        {
+          "id": "imp-01",
+          "titre": "Modèles IK et NDF",
+          "priorite": "P1",
+          "statut": "manquant",
+          "description": "Import lignes NDF et trajets IK avec file Imports en attente.",
+          "conseils": ["Aligner colonnes sur export CSV existant"]
+        }
+      ]
+    },
+    {
+      "id": "workflow",
+      "evolutions": [
+        {
+          "id": "wf-01",
+          "titre": "Circuits NDF, IK, OD, clôture exercice",
+          "priorite": "P1",
+          "statut": "partiel",
+          "description": "Modèles de workflow prêts à l’emploi par type de demande.",
+          "conseils": ["Notifications messagerie à chaque étape"]
+        }
+      ]
+    },
+    {
+      "id": "vehicules",
+      "evolutions": [
+        {
+          "id": "veh-01",
+          "titre": "Sync temps réel vers IK",
+          "priorite": "P1",
+          "statut": "partiel",
+          "description": "Toute modification véhicule met à jour les listes IK sans rechargement.",
+          "conseils": ["Événement finaxis:dataSaved"]
+        }
+      ]
+    },
+    {
+      "id": "exercices",
+      "evolutions": [
+        {
+          "id": "exo-01",
+          "titre": "Check-list clôture intégrée",
+          "priorite": "P0",
+          "statut": "manquant",
+          "description": "Avant clôture : NDF soldées, IK validés, compta équilibrée, GED complète.",
+          "conseils": ["Lien vers Diagnostic et Évolutions"]
+        }
+      ]
+    }
+  ]
+}
